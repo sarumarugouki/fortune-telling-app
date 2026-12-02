@@ -360,6 +360,57 @@ button:disabled { cursor: default; opacity: .62; }
   .reading-periods .tab-btn { min-width:0; font-size:.78rem; }
 }
 </style>
+  <style>
+.practice-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.practice-links a { flex:1 1 155px; }
+.practice-heading { margin:20px 0 8px; }
+.profile-insight { display:flex; flex-wrap:wrap; gap:7px 18px; margin:9px 0; color:var(--gold); }
+#journal-form textarea { width:100%; padding:10px; color:var(--paper); background:var(--ink); border:1px solid var(--gold-soft); border-radius:6px; font:inherit; }
+.calendar-toolbar { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; margin-bottom:12px; }
+.calendar-toolbar h3 { text-align:center; font-size:clamp(19px,4vw,27px); }
+.calendar-toolbar button { min-width:44px; font-size:23px; padding-inline:11px; }
+.calendar-week,.calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+.calendar-week { color:var(--mist); font-size:.79rem; margin-bottom:5px; }
+.calendar-day { display:grid; place-content:center; justify-items:center; gap:0; min-width:0; min-height:68px; padding:4px 0; border:1px solid var(--gold-soft); background:var(--panel); color:var(--mist); font-size:.89rem; }
+.calendar-day:hover { background:#252f46; }
+.calendar-day strong { color:var(--paper); }
+.calendar-day span { color:var(--gold); font-size:1rem; }
+.calendar-day small { font-size:.64rem; }
+.calendar-day[aria-current="date"] { border-color:#e7c88d81; }
+.calendar-day[aria-pressed="true"] { border-color:var(--gold); background:#3e3b42; color:var(--paper); }
+.calendar-day.moon-event span { color:#ffe3a6; text-shadow:0 0 12px #efce8a8c; }
+.calendar-legend { margin-top:8px; }
+.calendar-date { font:600 1.4rem / 1.45 var(--serif); }
+.journal-link-control { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:7px; }
+.journal-linked { list-style:none; padding:0; margin:7px 0; }
+.journal-linked li { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:5px; }
+.journal-linked span { flex:1 1 170px; }
+#journal-list { display:grid; gap:6px; }
+.journal-item { justify-content:flex-start; }
+.history-controls { display:grid; align-items:end; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 10px; margin:11px 0; }
+.history-controls input[type="search"] { width:100%; min-width:0; font:inherit; color:inherit; padding:9px 12px; min-height:46px; border:1px solid var(--gold-soft); background:var(--ink); border-radius:6px; }
+.history-search { grid-column:1 / -1; }
+.history-select { margin:3px 0 0; }
+.history-count { margin:9px 0; }
+.history-entry summary small { display:inline-block; }
+#image-share-canvas { max-width:min(100%,390px); max-height:min(45vh,440px); object-fit:contain; height:auto; display:block; margin:auto; }
+#image-share-status,#data-status,#journal-status { margin-top:8px; }
+.daily-tarot-card { text-align:center; }
+.daily-tarot-card .card-art { width:min(100%,200px); }
+@media (max-width:650px) {
+  .mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .mobile-nav a { font-size:.62rem; }
+  .calendar-day { min-height:56px; font-size:.78rem; }
+  .calendar-week,.calendar-days { gap:3px; }
+  .calendar-day small { font-size:.58rem; }
+  .history-controls { gap:4px 7px; }
+}
+
+
+@media (min-width:651px) and (max-width:900px) { .desktop-nav { gap:18px; } }
+</style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="luna-192.png">
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -368,7 +419,7 @@ button:disabled { cursor: default; opacity: .62; }
       <a class="brand" href="#home" aria-label="LUNA ホーム"><span class="brand-moon" aria-hidden="true"></span>LUNA</a>
       <nav class="desktop-nav" aria-label="メインナビゲーション">
         <a href="#home" data-nav="home">ホーム</a><a href="#readings" data-nav="readings">占い</a>
-        <a href="#history" data-nav="history">鑑定履歴</a><a href="#profile" data-nav="profile">プロフィール</a>
+        <a href="#calendar" data-nav="calendar">カレンダー</a><a href="#history" data-nav="history">鑑定履歴</a><a href="#profile" data-nav="profile">プロフィール</a>
       </nav>
     </div>
   </header>
@@ -410,6 +461,11 @@ button:disabled { cursor: default; opacity: .62; }
           <span><strong>総合運命鑑定</strong><small>星座と数秘術から、持ち味と次の一歩を見つける</small></span>
           <span aria-hidden="true">↗</span>
         </a>
+        <div class="practice-links">
+          <a class="button outline" href="#today-tarot">今日のタロット</a>
+          <a class="button outline" href="#calendar">運勢カレンダー</a>
+          <a class="button outline" href="#journal">占い日記</a>
+        </div>
       </section>
     </section>
 
@@ -513,25 +569,93 @@ button:disabled { cursor: default; opacity: .62; }
     </div>
   </section>
 
+    <section class="view reading-view" id="panel-calendar" hidden>
+      <div class="card-box">
+        <h2 tabindex="-1">運勢カレンダー</h2>
+        <div class="calendar-toolbar">
+          <button class="outline" type="button" id="calendar-prev" aria-label="前の月">‹</button>
+          <h3 id="calendar-month" aria-live="polite"></h3>
+          <button class="outline" type="button" id="calendar-next" aria-label="次の月">›</button>
+        </div>
+        <div class="calendar-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+        <p class="small calendar-legend">✦ 総合運4〜5　✧ 2〜3　☾ 1　｜　● 新月　○ 満月（概算）</p>
+        <div class="button-row"><button class="outline" type="button" id="calendar-today">今日へ</button>
+          <a class="button outline" id="calendar-journal" href="#journal">日記を書く</a>
+        </div>
+        <div class="result" id="calendarResult"></div>
+        <div class="save-row" hidden><button class="outline" type="button" data-save="calendar">履歴に保存</button><span role="status"></span></div>
+      </div>
+    </section>
+
+    <section class="view reading-view" id="panel-journal" hidden>
+      <div class="card-box">
+        <h2 tabindex="-1">占い日記</h2>
+        <p class="muted">気分や出来事を、日付ごとにこのブラウザへ保存できます。</p>
+        <form id="journal-form">
+          <label for="journal-date">日付</label>
+          <input type="date" id="journal-date" required>
+          <label for="journal-mood">気分</label>
+          <select id="journal-mood"></select>
+          <label for="journal-note">その日の出来事</label>
+          <textarea id="journal-note" rows="5" maxlength="3000"></textarea>
+          <label for="journal-history">紐付ける鑑定</label>
+          <div class="journal-link-control">
+            <select id="journal-history"></select>
+            <button type="button" class="outline" id="journal-add-link" disabled>追加</button>
+          </div>
+          <ul id="journal-linked" class="journal-linked"></ul>
+          <div class="button-row">
+            <button type="submit">日記を保存</button>
+            <button class="outline" type="button" id="journal-delete" hidden>この日記を削除</button>
+            <a class="button outline" href="#calendar">カレンダー</a>
+          </div>
+          <p id="journal-status" class="small" role="status"></p>
+        </form>
+        <h3 class="practice-heading">保存した日記</h3>
+        <div id="journal-list"></div>
+      </div>
+    </section>
+
+    <section class="view reading-view" id="panel-today-tarot" hidden>
+      <div class="card-box">
+        <h2 tabindex="-1">今日のタロット</h2>
+        <p class="muted" id="today-tarot-context"></p>
+        <div class="result" id="todayTarotResult"></div>
+        <div class="save-row" hidden><button class="outline" type="button" data-save="today-tarot">履歴に保存</button><span role="status"></span></div>
+      </div>
+    </section>
+
     <section class="view reading-view" id="panel-profile" hidden>
       <div class="card-box">
         <h2 tabindex="-1">プロフィール</h2>
         <p class="muted">生年月日は各占いに、ふりがなは数秘術と総合運命鑑定に反映されます。</p>
         <form id="profile-form">
-          <label for="profile-name">表示名（任意）</label>
+          <label for="profile-name">ニックネーム（任意）</label>
           <input id="profile-name" type="text" maxlength="40" autocomplete="nickname">
           <label for="profile-kana">ふりがな（任意）</label>
           <input id="profile-kana" type="text" maxlength="80" placeholder="例：やまだたろう">
-          <label class="check-row"><input type="checkbox" id="saveIdentity"> 表示名とふりがなをこのブラウザに保存する</label>
+          <label class="check-row"><input type="checkbox" id="saveIdentity"> ニックネームとふりがなをこのブラウザに保存する</label>
           <label for="myBirthday">あなたの生年月日</label>
           <input type="date" id="myBirthday" min="1900-01-01" autocomplete="bday">
+          <p class="profile-insight" id="profile-insight" aria-live="polite"></p>
           <label class="check-row"><input type="checkbox" id="saveBirthday"> 生年月日をこのブラウザに保存する</label>
           <div class="button-row">
             <button type="submit">プロフィールを保存</button>
             <button class="outline" id="clearBirthday" type="button">生年月日を消去</button>
+            <button class="outline" id="clearProfile" type="button">プロフィールを削除</button>
           </div>
           <p class="small" id="profile-status" role="status"></p>
         </form>
+        <h3 class="practice-heading">データ管理</h3>
+        <p class="small">保存先はこの端末・ブラウザです。バックアップには保存したプロフィール、鑑定履歴、日記が含まれます。</p>
+        <div class="button-row">
+          <button type="button" class="outline" id="data-backup">バックアップを保存</button>
+          <input type="file" id="data-file" accept=".json,application/json" hidden>
+          <button type="button" class="outline" id="data-restore">ファイルを選んで復元</button>
+          <button type="button" class="outline" id="data-clear">LUNAの保存データを削除</button>
+        </div>
+        <p class="small" id="data-status" role="status"></p>
       </div>
     </section>
 
@@ -543,6 +667,17 @@ button:disabled { cursor: default; opacity: .62; }
           <button class="tab-btn active" type="button" data-filter="all" aria-pressed="true">すべて</button>
           <button class="tab-btn" type="button" data-filter="favorites" aria-pressed="false">お気に入り</button>
         </div>
+        <div class="history-controls">
+          <div><label for="history-kind">占術</label><select id="history-kind"><option value="">すべて</option></select></div>
+          <div><label for="history-date">鑑定日（日本時間）</label><input type="date" id="history-date"></div>
+          <div class="history-search"><label for="history-search">キーワード</label><input type="search" id="history-search" placeholder="例：ケルト十字、恋愛"></div>
+        </div>
+        <div class="button-row">
+          <button class="outline" id="history-select-mode" type="button" aria-pressed="false">まとめて選択</button>
+          <button class="outline" id="history-select-visible" type="button" hidden>表示分をすべて選択</button>
+          <button class="outline" id="history-delete-selected" type="button" hidden disabled>選択した鑑定を削除</button>
+        </div>
+        <p class="history-count small" id="history-count" role="status"></p>
         <p class="small" id="history-status" role="status"></p>
         <div id="history-list"></div>
       </div>
@@ -550,16 +685,19 @@ button:disabled { cursor: default; opacity: .62; }
   </main>
   <footer class="site-footer">
     <span class="footer-brand">LUNA</span>
+    <p><button class="outline" type="button" id="install-luna">ホーム画面に追加</button></p>
+    <p id="offline-status" class="small" role="status"></p>
     <p class="small">占いは娯楽としてお楽しみください。</p>
     <details>
       <summary>免責事項・プライバシー</summary>
       <p>鑑定結果は将来を保証するものではありません。大切な判断は、ご自身の考えと専門家への相談を踏まえて行ってください。</p>
-      <p>保存を選んだ表示名、ふりがな、生年月日、鑑定履歴はこのブラウザ内に記録されます。鑑定を保存すると、タロットの相談文など、結果に表示された内容も記録されます。</p>
+      <p>保存を選んだニックネーム、ふりがな、生年月日、鑑定履歴はこのブラウザ内に記録されます。鑑定を保存すると、タロットの相談文など、結果に表示された内容も記録されます。</p>
     </details>
   </footer>
   <nav class="mobile-nav" aria-label="モバイルナビゲーション">
     <a href="#home" data-nav="home"><span aria-hidden="true">⌂</span>ホーム</a>
     <a href="#readings" data-nav="readings"><span aria-hidden="true">✧</span>占い</a>
+    <a href="#calendar" data-nav="calendar"><span aria-hidden="true">◫</span>カレンダー</a>
     <a href="#history" data-nav="history"><span aria-hidden="true">▤</span>鑑定履歴</a>
     <a href="#profile" data-nav="profile"><span aria-hidden="true">♙</span>プロフィール</a>
   </nav>
@@ -574,6 +712,17 @@ button:disabled { cursor: default; opacity: .62; }
       <button class="outline" type="button" id="tarotNativeShare" hidden>端末の共有メニュー</button>
     </div>
     <p class="small" id="tarotShareStatus" role="status"></p>
+  </dialog>
+  <dialog id="image-share-dialog" class="tarot-share-dialog" aria-labelledby="image-share-title">
+    <form method="dialog"><button class="outline tarot-dialog-close" type="submit" aria-label="画像共有を閉じる">閉じる</button></form>
+    <h2 id="image-share-title">鑑定画像を作る</h2>
+    <label for="image-share-format">画像の形</label>
+    <select id="image-share-format"><option value="square">正方形（1:1）</option><option value="portrait">縦長（4:5）</option></select>
+    <label class="check-row" id="image-share-private" hidden><input id="image-share-personal" type="checkbox"> 相談内容と選択肢を含める</label>
+    <canvas id="image-share-canvas" aria-label="LUNAの鑑定共有画像プレビュー"></canvas>
+    <div class="button-row"><button type="button" id="image-share-download" disabled>PNGを保存</button>
+      <button type="button" class="outline" id="image-share-native" hidden>端末の共有メニュー</button></div>
+    <p class="small" id="image-share-status" role="status"></p>
   </dialog>
   <noscript><p class="noscript">鑑定機能を使うには、ブラウザでJavaScriptを有効にしてください。</p></noscript>
   <script>
@@ -647,7 +796,7 @@ const LunaReadings = (() => {
   const current = new Map();
   const labels = { overall:"総合運", love:"恋愛運", work:"仕事運", money:"金運", people:"対人運" };
   const kinds = { daily:"今日の総合運", zodiac:"星座占い", numerology:"数秘術",
-    couple:"相性占い", destiny:"総合運命鑑定", tarot:"タロット" };
+    couple:"相性占い", destiny:"総合運命鑑定", tarot:"タロット", calendar:"運勢カレンダー", "today-tarot":"今日のタロット" };
 
   function envelope(kind, asOf, data) {
     return { schemaVersion:1, kind, source:"local-rules", asOf, data };
@@ -656,7 +805,7 @@ const LunaReadings = (() => {
   function render(id, kind, date, data, html) {
     const element = document.getElementById(id);
     element.innerHTML = html;
-    current.set(id, { view:element.firstChild, reading:envelope(kind,date,data) });
+    current.set(id, { view:element.firstChild, reading:{...envelope(kind,date,data),generatedAt:new Date().toISOString()} });
   }
 
   function tokyoDate(value) {
@@ -667,7 +816,7 @@ const LunaReadings = (() => {
   function result(id) {
     if (id === "tarotResult") {
       const reading = LunaTarotUI.getCurrentReading();
-      return reading ? envelope("tarot",tokyoDate(reading.createdAt),reading) : null;
+      return reading ? {...envelope("tarot",tokyoDate(reading.createdAt),reading),generatedAt:reading.createdAt} : null;
     }
     const entry = current.get(id);
     return entry && entry.view === document.getElementById(id)?.firstChild ? entry.reading : null;
@@ -677,8 +826,9 @@ const LunaReadings = (() => {
     if (!entry || !Object.hasOwn(kinds,entry.kind)) return null;
     const data = entry.reading;
     if (data?.schemaVersion === 1 && data.kind === entry.kind && data.source === "local-rules" && data.data) return data;
-    if (entry.kind === "tarot" && LunaTarot.isReading(entry.tarot)) {
-      return envelope("tarot",tokyoDate(entry.time),entry.tarot);
+    if (["tarot","today-tarot"].includes(entry.kind) && LunaTarot.isReading(entry.tarot)) {
+      const original = Date.parse(entry.tarot.createdAt);
+      return envelope(entry.kind,tokyoDate(Number.isFinite(original)?original:entry.time),entry.tarot);
     }
     return null;
   }
@@ -989,12 +1139,7 @@ function dailyCard(title, body, score) {
     </div>`;
 }
 
-function showDaily() {
-  const birthday = document.getElementById("dailyDate").value;
-  const check = FortuneCore.validateBirthday(birthday);
-  if (!check.ok) return showError("dailyResult", check.message);
-
-  const today = FortuneCore.todayJST();
+function buildDailyReading(birthday,today) {
   // 生年月日と日本時間の日付から種を作るので、同じ日は同じ結果になる
   const rng = FortuneCore.createRng(`daily|${birthday}|${today}`);
 
@@ -1018,12 +1163,15 @@ function showDaily() {
   const item = FortuneCore.pickSeeded(rng, DAILY_DATA.items);
   const food = FortuneCore.pickSeeded(rng, DAILY_DATA.foods);
 
+  return {scores,texts,warning,action,lucky:{color,number,item,food}};
+}
+function renderDailyReading(data,today) {
+  const {scores,texts,warning,action,lucky:{color,number,item,food}}=data;
   const categoryCards = DAILY_CATEGORY_KEYS
     .map(key => dailyCard(DAILY_DATA.categories[key].label, texts[key], scores[key]))
     .join("");
 
-  const data = { scores, texts, warning, action, lucky:{color,number,item,food} };
-  LunaReadings.render("dailyResult","daily",today,data,`
+  return `
     <p class="small">${FortuneCore.formatJapaneseDate(today)} の運勢</p>
     ${categoryCards}
     ${dailyCard("注意点", warning)}
@@ -1037,7 +1185,16 @@ function showDaily() {
         <li><strong>フード：</strong>${food.name}（${food.meaning}）</li>
       </ul>
     </div>
-    <p class="fortune-disclaimer">※ 占いは娯楽としてお楽しみください。大切な判断は、ご自身の考えと専門家への相談を重ねて行ってください。</p>`);
+    <p class="fortune-disclaimer">※ 占いは娯楽としてお楽しみください。大切な判断は、ご自身の考えと専門家への相談を重ねて行ってください。</p>`;
+}
+function showDaily() {
+  const birthday = document.getElementById("dailyDate").value;
+  const check = FortuneCore.validateBirthday(birthday);
+  if (!check.ok) return showError("dailyResult", check.message);
+
+  const today = FortuneCore.todayJST();
+  const data=buildDailyReading(birthday,today);
+  LunaReadings.render("dailyResult","daily",today,data,renderDailyReading(data,today));
 }
 </script>
 <script>
@@ -4880,18 +5037,556 @@ function showDestiny() {
 document.getElementById("destinyBtn").addEventListener("click",showDestiny);
 </script>
 <script>
+const LunaLocal = (() => {
+  const keys = {
+    birthday:"fortuneApp.birthday", birthdayConsent:"fortuneApp.savePref", nickname:"luna.profile.name",
+    kana:"luna.profile.kana", history:"luna.history.v1", journal:"luna.journal.v1", motion:"luna.tarot.reduceMotion"
+  };
+  const dateFormatter=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"});
+  const jstDate = time => dateFormatter.format(new Date(time));
+  const validDate=date=>typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number(date.slice(0,4))>=1900&&
+    Number.isFinite(Date.parse(date+"T00:00:00Z"))&&new Date(date+"T00:00:00Z").toISOString().slice(0,10)===date;
+  const text=(value,max)=>typeof value==="string"&&value.length<=max;
+  const saneTime=value=>Number.isFinite(value)&&value>=0&&value<=8.64e15;
+  const idOK=value=>text(value,120)&&value.length>0;
+  const historyOK=item=>item&&idOK(item.id)&&Object.hasOwn(LunaReadings.kinds,item.kind)
+    &&text(item.html,500000)&&saneTime(item.time)&&typeof item.favorite==="boolean";
+  const moods={great:"とても良い",good:"良い",quiet:"穏やか",mixed:"揺れている",low:"落ち込み気味"};
+  const journalOK=item=>item&&validDate(item.date)&&Object.hasOwn(moods,item.mood)&&text(item.note,3000)
+    &&saneTime(item.updatedAt)&&Array.isArray(item.historyIds)&&item.historyIds.length<=100&&item.historyIds.every(idOK);
+  const unique = (items,key) => new Set(items.map(item=>item[key])).size===items.length;
+  function readArray(key,validate) {
+    try {
+      const items=JSON.parse(localStorage.getItem(key)||"[]");
+      return Array.isArray(items)?items.filter(validate):[];
+    } catch {return [];}
+  }
+  function write(key,value) {
+    try {localStorage.setItem(key,JSON.stringify(value));return true;} catch {return false;}
+  }
+  function profile() {
+    const birthday=storageGet(keys.birthdayConsent)==="1"?storageGet(keys.birthday):null;
+    return {nickname:storageGet(keys.nickname)||"",kana:storageGet(keys.kana)||"",
+      birthday:FortuneCore.validateBirthday(birthday).ok?birthday:null, birthTime:null,birthplace:null};
+  }
+  const history=()=>readArray(keys.history,historyOK);
+  const journal=()=>readArray(keys.journal,journalOK);
+  function backup() {
+    return {schemaVersion:1,application:"LUNA",exportedAt:new Date().toISOString(),
+      profile:profile(),history:history(),journal:journal(),preferences:{reducedMotion:storageGet(keys.motion)==="1"}};
+  }
+  function validateBackup(value) {
+    if(!value||value.schemaVersion!==1||value.application!=="LUNA"||!value.profile||!value.preferences||
+       !Array.isArray(value.history)||!Array.isArray(value.journal)||
+       typeof value.preferences.reducedMotion!=="boolean") return false;
+    const p=value.profile;
+    return text(p.nickname,40)&&text(p.kana,80)&&(p.birthday===null||FortuneCore.validateBirthday(p.birthday).ok)
+      && p.birthTime===null&&p.birthplace===null
+      && value.history.every(historyOK)&&unique(value.history,"id")&&value.journal.every(journalOK)&&unique(value.journal,"date");
+  }
+  function replace(value) {
+    if(!validateBackup(value)) throw Error("LUNAのバックアップ形式を確認できません。");
+    const p=value.profile;
+    const next={
+      [keys.birthday]:p.birthday,[keys.birthdayConsent]:p.birthday?"1":null,
+      [keys.nickname]:p.nickname||null,[keys.kana]:p.kana||null,
+      [keys.history]:value.history.length?JSON.stringify(value.history):null,
+      [keys.journal]:value.journal.length?JSON.stringify(value.journal):null,
+      [keys.motion]:value.preferences.reducedMotion?"1":null
+    };
+    const previous=Object.fromEntries(Object.keys(next).map(key=>[key,localStorage.getItem(key)]));
+    const apply=(key,data)=>data===null?localStorage.removeItem(key):localStorage.setItem(key,data);
+    try {
+      // Remove only LUNA's keys so a larger valid import can use the full origin space.
+      Object.keys(next).forEach(key=>localStorage.removeItem(key));
+      Object.entries(next).forEach(([key,item])=>apply(key,item));
+    } catch(error) {
+      Object.keys(next).forEach(key=>localStorage.removeItem(key));
+      Object.entries(previous).forEach(([key,item])=>apply(key,item));
+      throw error;
+    }
+  }
+  function empty() {
+    return {schemaVersion:1,application:"LUNA",profile:{nickname:"",kana:"",birthday:null,birthTime:null,birthplace:null},
+      history:[],journal:[],preferences:{reducedMotion:false}};
+  }
+  const timeFormat=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"});
+  const formatTime=time=>timeFormat.format(new Date(time));
+  function cardRecord(entry) {
+    return (entry.kind==="tarot"||entry.kind==="today-tarot")&&LunaTarot.isReading(entry.tarot)?entry.tarot:null;
+  }
+  function snapshotText(html) {
+    const template=document.createElement("template");
+    template.innerHTML=html;
+    return template.content.textContent;
+  }
+  function download(blob,name) {
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;link.download=name;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  return {keys,moods,jstDate,formatTime,validDate,history,journal,profile,backup,validateBackup,replace,empty,cardRecord,snapshotText,download,
+    writeHistory:items=>write(keys.history,items),writeJournal:items=>write(keys.journal,items)};
+})();
+</script>
+<script>
+const LunaCycles = (() => {
+  const epoch=Date.UTC(2000,0,6,18,14);
+  const dayMs=86400000;
+  const monthLength=29.530588853*dayMs;
+  const names=["新月に近い月","三日月","上弦の月","満月に向かう月","満月に近い月","満月を過ぎた月","下弦の月","有明の月"];
+  const icons=["☾","☾","◐","◕","◕","◕","◑","☽"];
+
+  function moon(date) {
+    const start=Date.parse(date+"T00:00:00+09:00");
+    const noon=start+dayMs/2;
+    const fraction=((noon-epoch)/monthLength%1+1)%1;
+    const period=Math.ceil((start-epoch)/monthLength);
+    const newMoon=epoch+period*monthLength;
+    const fullMoon=epoch+(Math.ceil((start-epoch)/monthLength-0.5)+0.5)*monthLength;
+    const event=newMoon<start+dayMs?"新月":fullMoon<start+dayMs?"満月":"";
+    const index=Math.round(fraction*8)%8;
+    return {age:fraction*monthLength/dayMs,name:event||names[index],event,icon:icons[index]};
+  }
+
+  function todayCard(birthday,date) {
+    const rng=FortuneCore.createRng(`luna-today-tarot-v1|${birthday||"guest"}|${date}`);
+    const draw=DECK[Math.floor(rng()*DECK.length)];
+    const reading=LunaTarot.makeReading({spreadId:"one",picks:[{...draw,reversed:rng()<0.5}],question:"",selection:"overall",options:null});
+    return {...reading,createdAt:new Date(date+"T00:00:00+09:00").toISOString()};
+  }
+
+  function dailyTarotHTML(reading,date) {
+    const card=reading.cards[0];
+    const reversed=card.orientation==="reversed";
+    return `<p class="small">${FortuneCore.formatJapaneseDate(date)}・日本時間</p>
+      <div class="fortune-card daily-tarot-card"><h3>${escapeHtml(card.name)}（${reversed?"逆位置":"正位置"}）</h3>
+        <div class="card-art${reversed?" art-rev":""}"><img src="../images/cards/${card.id}.png" alt="${escapeHtml(card.name)}" width="400" height="600"></div>
+      </div>`+LunaReadings.card("今日のメッセージ",[reading.sections.overall,card.themeMeaning])
+        +LunaReadings.card("行動アドバイス",reading.sections.action)+LunaReadings.note;
+  }
+  return {moon,todayCard,dailyTarotHTML};
+})();
+</script>
+<script>
+const LunaCalendar = (() => {
+  const id=value=>document.getElementById(value);
+  const title=id("calendar-month"), grid=id("calendar-days"), details=id("calendarResult");
+  let today=FortuneCore.todayJST(), selected=today, month=today.slice(0,7);
+  const birthday=()=>{
+    const value=id("myBirthday").value;
+    return FortuneCore.validateBirthday(value).ok?value:null;
+  };
+  const scoresCache=new Map();
+  let lastBirthday;
+  function forecast(birth,date) {
+    if(lastBirthday!==birth){scoresCache.clear();lastBirthday=birth;}
+    if(!scoresCache.has(date)){
+      if(scoresCache.size>=370)scoresCache.delete(scoresCache.keys().next().value);
+      scoresCache.set(date,buildDailyReading(birth,date));
+    }
+    return scoresCache.get(date);
+  }
+  function dateParts() {
+    const [y,m]=month.split("-").map(Number);
+    return {y,m,first:new Date(Date.UTC(y,m-1,1)),length:new Date(Date.UTC(y,m,0)).getUTCDate()};
+  }
+  function draw() {
+    const current=FortuneCore.todayJST();
+    if(current!==today){
+      if(selected===today){selected=current;month=current.slice(0,7);}
+      today=current;
+    }
+    const {y,m,first,length}=dateParts(), birth=birthday();
+    title.textContent=`${y}年${m}月`;
+    id("calendar-prev").disabled=month==="1900-01";
+    id("calendar-next").disabled=month==="9999-12";
+    grid.replaceChildren();
+    const fragment=document.createDocumentFragment();
+    for(let i=0;i<first.getUTCDay();i++){
+      const gap=document.createElement("span");gap.setAttribute("aria-hidden","true");fragment.append(gap);
+    }
+    for(let day=1;day<=length;day++){
+      const date=month+"-"+String(day).padStart(2,"0");
+      const phase=LunaCycles.moon(date);
+      const total=birth?forecast(birth,date).scores.overall:null;
+      const button=document.createElement("button");
+      button.type="button";button.className="calendar-day";button.dataset.date=date;
+      button.setAttribute("aria-pressed",String(date===selected));
+      if(date===today)button.setAttribute("aria-current","date");
+      button.setAttribute("aria-label",`${day}日・${phase.event||phase.name}${total?"・総合運 "+total+"/5":""}`);
+      const icon=total>=4?"✦":total>=2?"✧":"☾";
+      button.innerHTML=`<strong>${day}</strong><span aria-hidden="true">${phase.event?(phase.event==="新月"?"●":"○"):(total?icon:phase.icon)}</span>
+        ${total?`<small aria-hidden="true">${total}/5</small>`:""}`;
+      if(phase.event) button.classList.add("moon-event");
+      fragment.append(button);
+    }
+    grid.append(fragment);
+    const moon=LunaCycles.moon(selected);
+    const data=birth?forecast(birth,selected):null;
+    const lunar=LunaReadings.card("月齢と月相",[`月齢 約${moon.age.toFixed(1)}日・${moon.name}`]);
+    const heading=`<p class="calendar-date">${FortuneCore.formatJapaneseDate(selected)}</p>`;
+    id("calendar-journal").href="#journal";
+    if(data){
+      LunaReadings.render("calendarResult","calendar",selected,{...data,moon},heading+lunar+renderDailyReading(data,selected));
+    }else{
+      details.innerHTML=heading+lunar+'<p class="muted">日別の運勢を見るには、プロフィールで生年月日を入力してください。</p><a class="button" href="#profile">プロフィールへ</a>';
+    }
+  }
+  function changeMonth(amount) {
+    const {y,m}=dateParts();
+    const newMonth=new Date(Date.UTC(y,m-1+amount,1)).toISOString().slice(0,7);
+    if(newMonth<"1900-01"||newMonth>"9999-12")return;
+    month=newMonth;
+    selected=month===today.slice(0,7)?today:month+"-01";
+    draw();
+  }
+  grid.addEventListener("click",event=>{
+    const button=event.target.closest("[data-date]");
+    if(!button)return;
+    selected=button.dataset.date;
+    draw();
+    grid.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  });
+  id("calendar-prev").addEventListener("click",()=>changeMonth(-1));
+  id("calendar-next").addEventListener("click",()=>changeMonth(1));
+  id("calendar-today").addEventListener("click",()=>{today=FortuneCore.todayJST();selected=today;month=today.slice(0,7);draw();});
+  id("calendar-journal").addEventListener("click",()=>LunaJournal.selectDate(selected));
+  function todayTarot() {
+    const date=FortuneCore.todayJST();
+    const birth=birthday();
+    id("today-tarot-context").textContent=birth?"プロフィールの生年月日から選ぶ、今日の1枚。":"生年月日を設定していない場合は、ゲスト用の今日の1枚を表示します。";
+    const reading=LunaCycles.todayCard(birth,date);
+    LunaReadings.render("todayTarotResult","today-tarot",date,reading,LunaCycles.dailyTarotHTML(reading,date));
+  }
+  let activeDate=today;
+  function updateAtMidnight() {
+    const current=FortuneCore.todayJST();
+    if(current===activeDate)return;
+    activeDate=current;
+    if(!id("panel-calendar").hidden)draw();
+    if(!id("panel-today-tarot").hidden)todayTarot();
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateAtMidnight();});
+  window.addEventListener("focus",updateAtMidnight);
+  setInterval(updateAtMidnight,30000);
+  return {draw,todayTarot};
+})();
+</script>
+<script>
+const LunaJournal = (() => {
+  const id=value=>document.getElementById(value);
+  const dateField=id("journal-date"), note=id("journal-note"), mood=id("journal-mood");
+  const picker=id("journal-history"), linked=id("journal-linked"), list=id("journal-list"), status=id("journal-status");
+  let historyIds=new Set();
+  Object.entries(LunaLocal.moods).forEach(([key,label])=>mood.add(new Option(label,key)));
+  dateField.value=FortuneCore.todayJST();
+  function links() {
+    const history=LunaLocal.history().sort((a,b)=>b.time-a.time);
+    const lookup=new Map(history.map(entry=>[entry.id,entry]));
+    picker.replaceChildren(new Option("鑑定を選ぶ",""));
+    history.filter(entry=>!historyIds.has(entry.id)).forEach(entry=>{
+      picker.add(new Option(`${LunaReadings.kinds[entry.kind]}｜${LunaLocal.formatTime(entry.time)}`,entry.id));
+    });
+    id("journal-add-link").disabled=!picker.value;
+    linked.replaceChildren();
+    for(const key of historyIds){
+      const record=lookup.get(key), node=document.createElement("li");
+      const label=document.createElement("span");
+      label.textContent=record?`${LunaReadings.kinds[record.kind]}｜${LunaLocal.formatTime(record.time)}`:"削除済みの鑑定";
+      const remove=document.createElement("button");
+      remove.type="button";remove.className="outline";remove.textContent="解除";
+      remove.setAttribute("aria-label",label.textContent+"の紐付けを解除");
+      remove.addEventListener("click",()=>{historyIds.delete(key);links();picker.focus();});
+      node.append(label);
+      if(record){
+        const open=document.createElement("a");
+        open.className="button outline";open.textContent="見る";
+        open.href="#history/"+encodeURIComponent(key);
+        node.append(open);
+      }
+      node.append(remove);linked.append(node);
+    }
+  }
+  function openEntry(date) {
+    if(!LunaLocal.validDate(date))return;
+    dateField.value=date;
+    const saved=LunaLocal.journal().find(item=>item.date===date);
+    mood.value=saved?.mood||"quiet";note.value=saved?.note||"";
+    historyIds=new Set(saved?.historyIds||[]);
+    id("journal-delete").hidden=!saved;
+    status.textContent="";
+    links();
+  }
+  function drawList() {
+    list.replaceChildren();
+    const entries=LunaLocal.journal().sort((a,b)=>b.date.localeCompare(a.date));
+    if(!entries.length){list.textContent="保存した日記はまだありません。";return;}
+    for(const entry of entries){
+      const button=document.createElement("button");
+      button.type="button";button.className="outline journal-item";
+      button.textContent=`${FortuneCore.formatJapaneseDate(entry.date)}・${LunaLocal.moods[entry.mood]}`;
+      button.addEventListener("click",()=>{openEntry(entry.date);dateField.focus();});
+      list.append(button);
+    }
+  }
+  dateField.addEventListener("change",()=>openEntry(dateField.value));
+  picker.addEventListener("change",()=>{id("journal-add-link").disabled=!picker.value;});
+  id("journal-add-link").addEventListener("click",()=>{if(picker.value){historyIds.add(picker.value);links();}});
+  id("journal-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    if(!LunaLocal.validDate(dateField.value))return;
+    const entry={date:dateField.value,mood:mood.value,note:note.value,updatedAt:Date.now(),historyIds:[...historyIds]};
+    const items=LunaLocal.journal().filter(item=>item.date!==entry.date);
+    if(LunaLocal.writeJournal([...items,entry])){
+      id("journal-delete").hidden=false;status.textContent="日記をこのブラウザに保存しました。";drawList();
+    }else status.textContent="日記を保存できませんでした。空き容量や保存設定をご確認ください。";
+  });
+  id("journal-delete").addEventListener("click",()=>{
+    if(!confirm("この日付の日記を削除しますか？"))return;
+    if(!LunaLocal.writeJournal(LunaLocal.journal().filter(item=>item.date!==dateField.value))){
+      status.textContent="日記を削除できませんでした。";return;
+    }
+    openEntry(dateField.value);drawList();status.textContent="日記を削除しました。";
+  });
+  openEntry(dateField.value);
+  return {draw:()=>{drawList();links();},selectDate:openEntry};
+})();
+</script>
+<script>
+const LunaShareImage = (() => {
+  const q=id=>document.getElementById(id);
+  const dialog=q("image-share-dialog"), canvas=q("image-share-canvas"), status=q("image-share-status");
+  const format=q("image-share-format"), privacy=q("image-share-personal");
+  const save=q("image-share-download"), native=q("image-share-native");
+  const safeId=/^(major-(?:0[0-9]|1[0-9]|2[01])|minor-(?:cups|pentacles|swords|wands)-(?:0[1-9]|1[0-4]))$/;
+  let selected, file, renderRun=0, opener;
+
+  function scoreLines(scores) {
+    return Object.entries(LunaReadings.labels)
+      .filter(([key])=>Number.isInteger(scores?.[key])&&scores[key]>=1&&scores[key]<=5)
+      .map(([key,label])=>`${label}　${starText(scores[key])}`);
+  }
+
+  function content(entry) {
+    const reading=LunaReadings.fromHistory(entry)||entry.reading;
+    const data=reading?.data;
+    const cardReading=LunaLocal.cardRecord(entry)||(entry.kind==="tarot"||entry.kind==="today-tarot"?data:null);
+    if(LunaTarot.isReading(cardReading)){
+      const cards=cardReading.cards.map(card=>({id:card.id,name:card.name,reversed:card.orientation==="reversed"}));
+      return {title:entry.kind==="today-tarot"?"今日のタロット":cardReading.spreadLabel,cards,
+        lines:[cardReading.sections.overall,cardReading.sections.action],
+        privateText:[cardReading.question,cardReading.options?.a,cardReading.options?.b].filter(Boolean).join("／")};
+    }
+    const title=LunaReadings.kinds[entry.kind]||"鑑定結果";
+    if(!data&&entry.kind==="tarot"&&entry.html){
+      const template=document.createElement("template");template.innerHTML=entry.html;
+      const cards=[...template.content.querySelectorAll(".card-art img")].map(img=>{
+        const id=(img.getAttribute("src")||"").split("/").at(-1).replace(/\.png$/,"");
+        return {id,name:(img.getAttribute("alt")||"").slice(0,60),reversed:Boolean(img.closest(".art-rev"))};
+      }).filter(card=>safeId.test(card.id));
+      return {title,cards,lines:cards.length?[]:["LUNAで記録したタロット鑑定"]};
+    }
+    const zodiacKey=entry.period&&data?.periods?.[entry.period]?entry.period:"daily";
+    const zodiacPeriod=data?.periods?.[zodiacKey];
+    const scores=entry.kind==="zodiac"
+      ? Object.fromEntries(Object.entries(zodiacPeriod?.categories||{}).map(([key,item])=>[key,item.level]))
+      : data?.scores;
+    const knownSign=sign=>SIGNS.some(item=>item.name===sign);
+    const signs=[data?.sign,...(Array.isArray(data?.signs)?data.signs:[])].filter(knownSign);
+    let lines=scoreLines(scores);
+    if((entry.kind==="numerology"||entry.kind==="destiny")&&Number.isInteger(data?.lifePath)) {
+      lines=[`運命数 ${data.lifePath}`,...(NUMEROLOGY_DATA.personalYear[data.thisYear?.number]?.theme?[NUMEROLOGY_DATA.personalYear[data.thisYear.number].theme]:[]),
+        ...(NUMEROLOGY_DATA.personalYear[data.years?.[0]?.personalYear]?.theme?[NUMEROLOGY_DATA.personalYear[data.years[0].personalYear].theme]:[])];
+    }
+    if(entry.kind==="couple"&&Number.isInteger(data?.astrology?.score)&&Number.isInteger(data?.numbers?.score)){
+      lines=[`星座 ${data.astrology.score}/5　数秘術 ${data.numbers.score}/5`,"お互いのペースと、大切にしたいことを見つめる"];
+    }
+    if(signs.length)lines.unshift(signs.join(" × "));
+    if(zodiacPeriod&&typeof ZODIAC_PERIODS[zodiacKey]==="string")lines.unshift(ZODIAC_PERIODS[zodiacKey]+"の運勢");
+    return {title,lines:lines.length?lines:["月と星の占い"],cards:[]};
+  }
+
+  function linesFor(context,value,width,max) {
+    const lines=[];
+    let line="";
+    const chars=[...String(value).replace(/\s+/g," ").trim()];
+    for(const char of chars){
+      if(context.measureText(line+char).width>width&&line){
+        lines.push(line);line="";
+        if(lines.length===max){
+          const last=lines.pop();
+          lines.push(last.slice(0,-1)+"…");return lines;
+        }
+      }
+      line+=char;
+    }
+    if(line)lines.push(line);
+    return lines;
+  }
+  function fetchCard(card) {
+    if(!safeId.test(card.id))return Promise.resolve(null);
+    const image=new Image();
+    return new Promise(resolve=>{
+      image.onload=()=>resolve(image);image.onerror=()=>resolve(null);
+      image.src="../images/cards/"+card.id+".png";
+    });
+  }
+  function canvasBlob() {
+    return new Promise((resolve,reject)=>{
+      try{canvas.toBlob(blob=>blob?resolve(blob):reject(Error("PNGを生成できません。")),"image/png");}catch(error){reject(error);}
+    });
+  }
+  function design(data,images,withPrivate) {
+    const w=1080,h=format.value==="portrait"?1350:1080;
+    canvas.width=w;canvas.height=h;
+    const c=canvas.getContext("2d");
+    const glow=c.createRadialGradient(680,400,50,540,500,900);
+    glow.addColorStop(0,"#24314c");glow.addColorStop(.63,"#101626");glow.addColorStop(1,"#080b13");
+    c.fillStyle=glow;c.fillRect(0,0,w,h);
+    for(let i=0;i<68;i++){
+      c.globalAlpha=.22+((i*11)%9)/32;c.fillStyle="#eed193";
+      const x=40+(i*197)%1000,y=42+(i*157)%(h-87);
+      c.fillRect(x,y,i%7===0?4:2,i%7===0?4:2);
+    }
+    c.globalAlpha=1;c.strokeStyle="#caa66f";c.lineWidth=2;c.strokeRect(42,42,w-84,h-84);c.strokeRect(51,51,w-102,h-102);
+    c.textAlign="center";c.textBaseline="middle";c.fillStyle="#e9cb90";c.font="52px Georgia, serif";
+    c.fillText("☾   L U N A",w/2,117);
+    c.fillStyle="#f7eedf";c.font='600 58px "Yu Mincho", serif';
+    c.fillText(data.title,w/2,222,860);
+    const displayed=data.cards.slice(0,3);
+    let y=h===1080?305:333;
+    if(displayed.length){
+      const imageWidth=displayed.length===1?(h===1080?178:214):(h===1080?145:168);
+      const imageHeight=imageWidth*1.5;
+      displayed.forEach((card,i)=>{
+        const x=w/2+(i-(displayed.length-1)/2)*(displayed.length===1?220:245);
+        c.strokeStyle="#debd82";c.strokeRect(x-imageWidth/2-2,y-2,imageWidth+4,imageHeight+4);
+        const img=images[i];
+        if(img){
+          c.save();c.translate(x,y+imageHeight/2);if(card.reversed)c.rotate(Math.PI);
+          c.drawImage(img,-imageWidth/2,-imageHeight/2,imageWidth,imageHeight);c.restore();
+        }else{
+          c.fillStyle="#1b2236";c.fillRect(x-imageWidth/2,y,imageWidth,imageHeight);
+          c.fillStyle="#d8b879";c.font="55px Georgia";c.fillText("☾",x,y+imageHeight/2);
+        }
+        c.fillStyle="#fbf1d9";c.font='26px "Yu Gothic UI", sans-serif';
+        c.fillText(card.name,x,y+imageHeight+30,225);
+        c.fillStyle="#d9b97e";c.font='24px "Yu Gothic UI", sans-serif';c.fillText(card.reversed?"逆位置":"正位置",x,y+imageHeight+63);
+      });
+      if(data.cards.length>displayed.length){
+        c.fillStyle="#cfb483";c.font='24px "Yu Gothic UI", sans-serif';
+        c.fillText(`全${data.cards.length}枚のうち${displayed.length}枚を掲載`,w/2,y+imageHeight+107);
+      }
+      y+=imageHeight+148;
+    }else{
+      y=h===1080?350:441;
+    }
+    c.fillStyle="#f7eedf";c.font='31px "Yu Gothic UI", sans-serif';
+    const body=data.lines.flatMap(line=>linesFor(c,line,840,displayed.length&&h===1080?2:3));
+    for(const line of body.slice(0,displayed.length?(h===1080?3:6):7)){
+      c.fillText(line,w/2,y);y+=47;
+    }
+    if(withPrivate&&data.privateText){
+      c.fillStyle="#d6c6ad";c.font='26px "Yu Gothic UI", sans-serif';
+      for(const line of linesFor(c,"相談 "+data.privateText,830,h===1080?2:3)){
+        if(y<h-121){c.fillText(line,w/2,y);y+=38;}
+      }
+    }
+    c.fillStyle="#d5b67b";c.font='24px "Yu Gothic UI", sans-serif';
+    c.fillText("占いは娯楽・自己理解の参考です",w/2,h-89);
+  }
+
+  async function generate() {
+    const run=++renderRun, data=selected, include=privacy.checked;
+    file=null;save.disabled=true;native.hidden=true;
+    status.textContent="共有画像を作成中です。";
+    const images=await Promise.all(data.cards.slice(0,3).map(fetchCard));
+    if(run!==renderRun||!dialog.open)return;
+    let bitmap, fallback=false;
+    try {
+      design(data,images,include);bitmap=await canvasBlob();
+    } catch {
+      fallback=true;
+      try {design(data,[],include);bitmap=await canvasBlob();}catch{if(run===renderRun)status.textContent="画像を作成できませんでした。";return;}
+    }
+    if(run!==renderRun||!dialog.open)return;
+    file=new File([bitmap],format.value==="portrait"?"LUNA-portrait.png":"LUNA-square.png",{type:"image/png"});
+    save.disabled=false;
+    native.hidden=typeof navigator.share!=="function"||!navigator.canShare?.({files:[file]});
+    status.textContent=fallback?"カード画像を使えない環境のため、カード名と正逆位置を載せました。":
+      `${canvas.width} × ${canvas.height} px・PNG`;
+  }
+
+  function open(entry,trigger) {
+    selected=content(entry);opener=trigger;
+    privacy.checked=false;q("image-share-private").hidden=!selected.privateText;
+    format.value="square";dialog.showModal();void generate();
+  }
+  format.addEventListener("change",generate);
+  privacy.addEventListener("change",generate);
+  save.addEventListener("click",()=>{if(file)LunaLocal.download(file,file.name);});
+  native.addEventListener("click",async()=>{
+    if(!file)return;
+    try {await navigator.share({title:"LUNAの占い",files:[file]});}
+    catch(error){if(error.name!=="AbortError")status.textContent="端末の共有を利用できませんでした。画像の保存をご利用ください。";}
+  });
+  dialog.addEventListener("close",()=>{++renderRun;file=null;selected=null;opener?.focus();opener=null;});
+  return {open};
+})();
+</script>
+<script>
+(() => {
+  const id=key=>document.getElementById(key);
+  const status=id("data-status"), input=id("data-file");
+  const messageKey="luna.data.message";
+  try{status.textContent=sessionStorage.getItem(messageKey)||"";sessionStorage.removeItem(messageKey);}catch{}
+  function reloadWith(text){
+    try{sessionStorage.setItem(messageKey,text);}catch{}
+    location.reload();
+  }
+  id("data-backup").addEventListener("click",()=>{
+    try{
+      const data=LunaLocal.backup();
+      LunaLocal.download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`LUNA-backup-${FortuneCore.todayJST()}.json`);
+      status.textContent="バックアップのダウンロードを開始しました。";
+    }catch{status.textContent="バックアップを作成できませんでした。";}
+  });
+  id("data-restore").addEventListener("click",()=>input.click());
+  input.addEventListener("change",async()=>{
+    const file=input.files[0];input.value="";
+    if(!file)return;
+    try{
+      if(file.size>20*1024*1024)throw Error("ファイルが大きすぎます。");
+      let value;
+      try{value=JSON.parse(await file.text());}catch{throw Error("JSONファイルを読み取れませんでした。");}
+      if(!LunaLocal.validateBackup(value))throw Error("LUNAのバックアップ形式を確認できません。");
+      if(!confirm(`鑑定${value.history.length}件・日記${value.journal.length}件を復元します。現在のLUNAの保存データを置き換えますか？`))return;
+      LunaLocal.replace(value);
+      reloadWith("バックアップを復元しました。");
+    }catch(error){status.textContent=error.message||"復元できませんでした。";}
+  });
+  id("data-clear").addEventListener("click",()=>{
+    if(!confirm("このブラウザのLUNAのプロフィール・鑑定履歴・日記・設定をすべて削除しますか？"))return;
+    try{LunaLocal.replace(LunaLocal.empty());reloadWith("LUNAの保存データを削除しました。");}
+    catch{status.textContent="保存データを削除できませんでした。";}
+  });
+})();
+</script>
+<script>
 (() => {
   "use strict";
 
   const byId = id => document.getElementById(id);
   const labels = LunaReadings.kinds;
-  const historyKey = "luna.history.v1";
+  const historyKey = LunaLocal.keys.history;
   const nameKey = "luna.profile.name";
   const kanaKey = "luna.profile.kana";
   const historyList = byId("history-list");
   const historyStatus = byId("history-status");
   const filters = [...document.querySelectorAll("[data-filter]")];
-  const validViews = new Set(["home", "readings", "history", "profile", ...Object.keys(labels)]);
+  const validViews = new Set(["home", "readings", "history", "profile", "journal", ...Object.keys(labels)]);
   const resultTags = new Set(["P", "DIV", "SPAN", "H3", "STRONG", "UL", "OL", "LI", "BR", "IMG", "BUTTON", "EM"]);
   const resultClasses = new Set((
     "small fortune-card stars score-row score-label fortune-disclaimer error subtabs tab-btn active sub-panel " +
@@ -4901,21 +5596,46 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
   ).split(" "));
   const resultRows = [...document.querySelectorAll("[data-save]")];
   let filter = "all";
+  let selectionMode=false, visibleIds=[];
+  const selected=new Set();
+  const kindInput=byId("history-kind"), dateInput=byId("history-date"), searchInput=byId("history-search");
+  const selectMode=byId("history-select-mode"),selectVisible=byId("history-select-visible"),deleteSelected=byId("history-delete-selected");
+  Object.entries(labels).forEach(([key,label])=>kindInput.add(new Option(label,key)));
+  const readHistory=LunaLocal.history,writeHistory=LunaLocal.writeHistory;
+
+  function requestedHistory(hash) {
+    if(!hash.startsWith("history/"))return null;
+    try{return decodeURIComponent(hash.slice(8));}catch{return null;}
+  }
 
   function showView(focusHeading) {
     const hash = location.hash.slice(1);
     if (hash === "main") return;
-    const route = validViews.has(hash) ? hash : "home";
+    const entryId=requestedHistory(hash);
+    const route = entryId?"history":validViews.has(hash)?hash:"home";
     const activeView = route === "readings" ? "home" : route;
     document.querySelectorAll(".view").forEach(view => {
       view.hidden = view.id !== "panel-" + activeView;
     });
-    const activeNav = Object.hasOwn(labels, route) ? "readings" : route;
+    const activeNav = ["calendar","journal"].includes(route)?"calendar":Object.hasOwn(labels,route)?"readings":route;
     document.querySelectorAll("[data-nav]").forEach(link => {
       if (link.dataset.nav === activeNav) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
-    if (route === "history") renderHistory();
+    if (route==="calendar") LunaCalendar.draw();
+    if (route==="today-tarot") LunaCalendar.todayTarot();
+    if (route==="journal") LunaJournal.draw();
+    if (route==="history") {
+      if(entryId){
+        filter="all";kindInput.value="";dateInput.value="";searchInput.value="";
+        filters.forEach(button=>{
+          const active=button.dataset.filter==="all";
+          button.classList.toggle("active",active);
+          button.setAttribute("aria-pressed",String(active));
+        });
+      }
+      renderHistory();
+    }
     if (route === "readings") {
       byId("reading-menu").scrollIntoView();
       if (focusHeading) byId("menu-title").focus({ preventScroll: true });
@@ -4923,26 +5643,10 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
       window.scrollTo(0, 0);
       byId("panel-" + activeView).querySelector("h1, h2").focus({ preventScroll: true });
     }
-  }
-
-  function readHistory() {
-    try {
-      const entries = JSON.parse(localStorage.getItem(historyKey) || "[]");
-      if (!Array.isArray(entries)) return [];
-      return entries.filter(entry => entry && typeof entry.id === "string" &&
-        Object.hasOwn(labels, entry.kind) && typeof entry.html === "string" &&
-        Number.isFinite(entry.time) && Math.abs(entry.time) <= 8.64e15 && typeof entry.favorite === "boolean");
-    } catch {
-      return [];
-    }
-  }
-
-  function writeHistory(entries) {
-    try {
-      localStorage.setItem(historyKey, JSON.stringify(entries));
-      return true;
-    } catch {
-      return false;
+    if(entryId){
+      const row=[...historyList.querySelectorAll(".history-entry")].find(item=>item.dataset.entry===entryId);
+      if(row){row.open=true;row.querySelector("summary").focus();}
+      else historyStatus.textContent="この鑑定は履歴にありません。";
     }
   }
 
@@ -4979,15 +5683,71 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
     }
   }
 
-  const dateFormat = new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeStyle: "short" });
+  const normalized=value=>String(value).normalize("NFKC").toLocaleLowerCase("ja-JP");
+  function entryMatches(entry,terms) {
+    if(filter!=="all"&&!entry.favorite)return false;
+    if(kindInput.value&&entry.kind!==kindInput.value)return false;
+    if(dateInput.value&&LunaLocal.jstDate(entry.time)!==dateInput.value)return false;
+    if(!terms.length)return true;
+    const card=LunaLocal.cardRecord(entry);
+    const haystack=normalized(labels[entry.kind]+" "+LunaLocal.snapshotText(entry.html)+" "+
+      (card?[card.spreadLabel,card.question,card.options?.a,card.options?.b].filter(Boolean).join(" "):""));
+    return terms.every(term=>haystack.includes(term));
+  }
+
+  function updateBulk() {
+    selectMode.setAttribute("aria-pressed",String(selectionMode));
+    selectVisible.hidden=deleteSelected.hidden=!selectionMode;
+    selectVisible.disabled=!visibleIds.length;
+    deleteSelected.disabled=!selected.size;
+    deleteSelected.textContent=selected.size?`選択した${selected.size}件を削除`:"選択した鑑定を削除";
+  }
+
+  function unlockSaved(ids) {
+    resultRows.forEach(button=>{
+      if(!ids.has(button.dataset.savedId))return;
+      button.disabled=false;
+      delete button.dataset.savedId;
+      button.nextElementSibling.textContent="";
+    });
+  }
+
+  selectMode.addEventListener("click",()=>{
+    selectionMode=!selectionMode;
+    selected.clear();
+    renderHistory();
+  });
+  selectVisible.addEventListener("click",()=>{
+    visibleIds.forEach(id=>selected.add(id));
+    historyList.querySelectorAll(".history-pick").forEach(input=>{input.checked=true;});
+    updateBulk();
+  });
+  deleteSelected.addEventListener("click",()=>{
+    if(!selected.size||!confirm(`選択した${selected.size}件を鑑定履歴から削除しますか？`))return;
+    if(!writeHistory(readHistory().filter(entry=>!selected.has(entry.id)))){
+      historyStatus.textContent="鑑定を削除できませんでした。";return;
+    }
+    unlockSaved(selected);
+    historyStatus.textContent=`${selected.size}件の鑑定を削除しました。`;
+    selected.clear();
+    renderHistory();
+    selectMode.focus();
+  });
+  [kindInput,dateInput,searchInput].forEach(input=>input.addEventListener("input",renderHistory));
 
   function renderHistory() {
     historyList.replaceChildren();
-    const entries = readHistory().filter(entry => filter === "all" || entry.favorite);
+    const terms=normalized(searchInput.value).trim().split(/\s+/).filter(Boolean);
+    const entries=readHistory().filter(entry=>entryMatches(entry,terms)).sort((a,b)=>b.time-a.time);
+    visibleIds=entries.map(entry=>entry.id);
+    const visible=new Set(visibleIds);
+    for(const id of selected)if(!visible.has(id))selected.delete(id);
+    byId("history-count").textContent=`${entries.length}件の鑑定`;
+    updateBulk();
     if (!entries.length) {
       const message = document.createElement("p");
       message.className = "muted";
-      message.textContent = filter === "all" ? "保存した鑑定はまだありません。" : "お気に入りの鑑定はまだありません。";
+      message.textContent = "表示する鑑定がありません。";
       historyList.append(message);
       return;
     }
@@ -4997,10 +5757,10 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
       detail.className = "history-entry";
       detail.dataset.entry = entry.id;
       const title = document.createElement("summary");
-      const tarot = entry.kind === "tarot" && LunaTarot.isReading(entry.tarot) ? entry.tarot : null;
-      title.textContent = tarot ? `タロット・${tarot.spreadLabel}` : labels[entry.kind];
+      const tarot=LunaLocal.cardRecord(entry);
+      title.textContent = tarot&&entry.kind==="tarot" ? `タロット・${tarot.spreadLabel}` : labels[entry.kind];
       const time = document.createElement("small");
-      time.textContent = dateFormat.format(entry.time);
+      time.textContent = LunaLocal.formatTime(entry.time);
       title.append(time);
       const actions = document.createElement("div");
       actions.className = "button-row";
@@ -5024,6 +5784,10 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
         share.addEventListener("click", () => LunaTarotUI.openShare(tarot, share));
         actions.append(share);
       }
+      const image=document.createElement("button");
+      image.type="button";image.className="outline";image.textContent="共有画像を作る";
+      image.addEventListener("click",()=>LunaShareImage.open({...entry,period:detail.querySelector(".sub-panel.active")?.dataset.periodPanel},image));
+      actions.append(image);
       detail.append(title, actions);
       // Wait until the reader opens an entry before restoring its content and images.
       detail.addEventListener("toggle", () => {
@@ -5031,7 +5795,9 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
         const result = document.createElement("div");
         result.className = "result";
         if (tarot) {
-          result.innerHTML = LunaTarotUI.renderReading(tarot);
+          result.innerHTML=entry.kind==="today-tarot"
+            ? LunaCycles.dailyTarotHTML(tarot,LunaReadings.fromHistory(entry).asOf)
+            : LunaTarotUI.renderReading(tarot);
         } else {
           const template = document.createElement("template");
           template.innerHTML = entry.html;
@@ -5040,7 +5806,16 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
         if (entry.kind === "zodiac") bindZodiacSubTabs(result);
         detail.append(result);
       });
-      historyList.append(detail);
+      const row=document.createElement("div");row.className="history-row";
+      if(selectionMode){
+        const pick=document.createElement("input");
+        pick.type="checkbox";pick.className="history-pick";pick.checked=selected.has(entry.id);
+        pick.setAttribute("aria-label",labels[entry.kind]+"・"+LunaLocal.formatTime(entry.time)+"を選択");
+        pick.addEventListener("change",()=>{if(pick.checked)selected.add(entry.id);else selected.delete(entry.id);updateBulk();});
+        const label=document.createElement("label");label.className="check-row";label.append(pick,"選択");
+        row.append(label);
+      }
+      row.append(detail);historyList.append(row);
     }
   }
 
@@ -5073,11 +5848,7 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
       return;
     }
     if (removing) {
-      resultRows.filter(item => item.dataset.savedId === id).forEach(item => {
-        item.disabled = false;
-        delete item.dataset.savedId;
-        item.nextElementSibling.textContent = "";
-      });
+      unlockSaved(new Set([id]));
       historyStatus.textContent = "鑑定を削除しました。";
     } else {
       historyStatus.textContent = entry.favorite ? "お気に入りに追加しました。" : "お気に入りから外しました。";
@@ -5099,7 +5870,17 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
     const result = row.previousElementSibling;
     const ready = () => kind === "tarot"
       ? Boolean(LunaTarotUI.getCurrentReading())
-      : Boolean(result.querySelector(".fortune-card"));
+      : Boolean(LunaReadings.result(result.id));
+    const share=document.createElement("button");
+    share.type="button";share.className="outline";share.textContent="共有画像を作る";
+    row.append(share);
+    const currentTarot=()=>kind==="tarot"?LunaTarotUI.getCurrentReading()
+      :kind==="today-tarot"?LunaReadings.result(result.id)?.data:null;
+    share.addEventListener("click",()=>{
+      if(!ready())return;
+      LunaShareImage.open({kind,time:Date.now(),tarot:currentTarot(),reading:LunaReadings.result(result.id),
+        period:result.querySelector(".sub-panel.active")?.dataset.periodPanel},share);
+    });
 
     new MutationObserver(() => {
       row.hidden = !ready();
@@ -5111,16 +5892,17 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
 
     button.addEventListener("click", () => {
       if (!ready()) return;
-      const tarot = kind === "tarot" ? LunaTarotUI.getCurrentReading() : null;
+      const tarot = currentTarot();
       const snapshot = document.createElement("div");
       if (!tarot) copyResult(result, snapshot);
-      const time = Date.now();
+      const current=LunaReadings.result(result.id);
+      const time=Date.parse(current?.generatedAt)||Date.now();
       const id = time.toString(36) + "-" + Math.random().toString(36).slice(2);
-      const entry = { id, kind, html: tarot ? LunaTarotUI.legacySnapshot(tarot) : snapshot.innerHTML, time, favorite: false };
+      const entry = { id, kind, html:tarot?LunaTarotUI.legacySnapshot(tarot):snapshot.innerHTML,time,favorite:false };
+      if(kind==="zodiac") entry.period=result.querySelector(".sub-panel.active")?.dataset.periodPanel;
       if (tarot) entry.tarot = tarot;
       else {
-        const reading=LunaReadings.result(result.id);
-        if (reading) entry.reading=reading;
+        if (current) entry.reading=current;
       }
       if (writeHistory([entry, ...readHistory()])) {
         button.dataset.savedId = id;
@@ -5149,11 +5931,18 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
   applyKana(storageGet(kanaKey)||"");
   saveIdentity.checked=Boolean(profileName.value||profileKana.value);
   const today=FortuneCore.todayJST();
-  document.querySelectorAll('input[type="date"]').forEach(input=>{
+  document.querySelectorAll('input[type="date"]:not(#journal-date):not(#history-date)').forEach(input=>{
     input.min="1900-01-01";
     input.max=today;
   });
-  byId("profile-form").addEventListener("input", () => { profileStatus.textContent = ""; });
+  const insight=byId("profile-insight");
+  function updateProfileSummary() {
+    const birth=byId("myBirthday").value;
+    if(!FortuneCore.validateBirthday(birth).ok){insight.textContent="";return;}
+    insight.textContent=`星座 ${getSignByDate(birth).name}　・　運命数 ${numLifePathOf(birth)}`;
+  }
+  updateProfileSummary();
+  byId("profile-form").addEventListener("input", () => { profileStatus.textContent = "";updateProfileSummary(); });
   saveIdentity.addEventListener("change", () => {
     if (saveIdentity.checked) return;
     try {
@@ -5198,13 +5987,23 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
     }
   });
   byId("clearBirthday").addEventListener("click", () => {
+    updateProfileSummary();
     profileStatus.textContent = storageGet(STORAGE_KEY) ? "保存済みの生年月日を消去できませんでした。" : "生年月日を消去しました。";
   });
 
+  byId("clearProfile").addEventListener("click",()=>{
+    if(!confirm("このブラウザに保存したプロフィールを削除しますか？"))return;
+    try{
+      [nameKey,kanaKey,STORAGE_KEY,SAVE_PREF_KEY].forEach(key=>localStorage.removeItem(key));
+      profileName.value="";applyKana("");applyBirthday("");
+      saveIdentity.checked=false;byId("saveBirthday").checked=false;
+      updateProfileSummary();profileStatus.textContent="プロフィールを削除しました。";
+    }catch{profileStatus.textContent="プロフィールを削除できませんでした。";}
+  });
   resultRows.forEach(attachSaving);
   window.addEventListener("hashchange", () => showView(true));
   window.addEventListener("storage", event => {
-    if ((event.key === historyKey || event.key === null) && location.hash === "#history") renderHistory();
+    if ((event.key === historyKey || event.key === null) && location.hash.startsWith("#history")) renderHistory();
   });
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", () => {
@@ -5212,6 +6011,33 @@ document.getElementById("destinyBtn").addEventListener("click",showDestiny);
     });
   });
   showView(false);
+})();
+</script>
+<script>
+(() => {
+  const box=document.getElementById("install-luna");
+  const status=document.getElementById("offline-status");
+  let prompt;
+  const secure=location.protocol!=="file:"&&window.isSecureContext&&"serviceWorker" in navigator;
+  function installed(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}
+  function showInstallHelp(){
+    if(installed()){status.textContent="ホーム画面から起動しています。";return;}
+    if(!secure){status.textContent="ホーム画面への追加とオフラインの保存は、HTTPSまたはlocalhostで開くと利用できます。";return;}
+    status.textContent="ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選べます。";
+  }
+  box.addEventListener("click",async()=>{
+    if(!prompt){showInstallHelp();return;}
+    try{await prompt.prompt();await prompt.userChoice;}catch{showInstallHelp();}
+    prompt=null;
+  });
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();prompt=event;});
+  window.addEventListener("appinstalled",()=>{prompt=null;status.textContent="LUNAをホーム画面に追加しました。";});
+  if(secure){
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{
+      await navigator.serviceWorker.ready;
+      status.textContent="基本機能をオフラインで使えます。";
+    }).catch(()=>{status.textContent="オフライン用の保存を開始できませんでした。";});
+  }
 })();
 </script>
 </body>

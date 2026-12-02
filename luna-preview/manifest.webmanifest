@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "LUNA｜月と星の占い",
+  "short_name": "LUNA",
+  "description": "月と星の占い、運勢カレンダー、占い日記",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090c16",
+  "theme_color": "#090c16",
+  "icons": [
+    {
+      "src": "luna-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "luna-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
