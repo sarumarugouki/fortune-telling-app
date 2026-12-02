@@ -199,6 +199,128 @@ button:disabled { cursor: default; opacity: .62; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
+  <style>
+.tarot-view { width: min(980px, 100%); }
+.tarot-form textarea, .tarot-share-dialog textarea {
+  width: 100%; padding: 9px 12px; resize: vertical; border-radius: 6px;
+  border: 1px solid #e7c88d52; background: var(--ink); color: var(--paper);
+  font: inherit; line-height: 1.6;
+}
+.tarot-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.tarot-controls { display: flex; flex-wrap: wrap; gap: 0 17px; margin: 9px 0; }
+.tarot-controls label { margin: 0; }
+.tarot-feedback:not(:empty) { margin-top: 12px; }
+.tarot-result-heading:focus { outline: none; }
+.tarot-result-heading { font-size: clamp(21px, 3.4vw, 29px); }
+.tarot-result-body.pending { display: none; }
+.tarot-skip { margin: 8px 0; }
+
+.spread-map {
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr));
+  justify-content: center; align-items: start; gap: clamp(4px, 2vw, 17px);
+  width: min(100%, calc(var(--columns) * 126px)); padding: 14px;
+  margin: 16px auto 22px; list-style: none; border: 1px solid var(--gold-soft);
+  border-radius: 9px; background: radial-gradient(ellipse, #1d263e, #0e1321 78%);
+}
+.spread-map--one { width: min(100%, 170px); }
+.spread-tile { grid-column: var(--col); grid-row: var(--row); position: relative; min-width: 0; text-align: center; perspective: 650px; }
+.spread-flip { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform .48s ease; }
+.is-open .spread-flip { transform: rotateY(180deg); }
+.spread-back, .spread-front {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border-radius: 6px; overflow: hidden; backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; border: 1px solid #e7c88d71;
+}
+.spread-back {
+  background: radial-gradient(ellipse, #33415a, #131a2b 80%); color: var(--gold);
+  box-shadow: inset 0 0 0 4px #101522, inset 0 0 0 5px var(--gold-soft);
+  font-size: clamp(15px, 4vw, 31px);
+}
+.spread-front { transform: rotateY(180deg); }
+.spread-front img { width: 100%; height: 100%; object-fit: contain; }
+.spread-front img.reversed { transform: rotate(180deg); }
+.spread-caption { color: var(--mist); margin-top: 5px; font-size: clamp(.61rem, 1.9vw, .81rem); line-height: 1.3; }
+.spread-caption span { font-variant-numeric: tabular-nums; color: var(--gold); }
+.spread-tile.is-open:where(.is-revealing)::after {
+  content: ""; position: absolute; inset: 0 0 18%; pointer-events: none; border-radius: 8px;
+  background: radial-gradient(circle at 13% 27%, #fae1a5 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 19%, #fff7d6 0 1px, transparent 2px),
+    radial-gradient(circle at 91% 79%, #e5bd6c 0 1px, transparent 2px),
+    radial-gradient(circle at 28% 81%, #fff4cf 0 1px, transparent 2px);
+  animation: tarot-gold-light .68s ease-out both;
+}
+@keyframes tarot-gold-light {
+  0% { opacity: 0; transform: scale(.95); box-shadow: 0 0 0 #e7c88d99; }
+  40% { opacity: .78; box-shadow: 0 0 24px #e7c88d77, inset 0 0 18px #e7c88d33; }
+  100% { opacity: 0; transform: scale(1.2); box-shadow: 0 0 0 #e7c88d00; }
+}
+.tarot-shuffle { min-height: 130px; display: grid; place-items: center; }
+.tarot-shuffle i {
+  grid-area: 1 / 1; display: grid; place-items: center; width: 55px; aspect-ratio: 2 / 3;
+  border-radius: 6px; border: 1px solid var(--gold); background: #202943; color: var(--gold);
+  font-style: normal; box-shadow: 0 0 12px #e7c88d55;
+}
+.tarot-shuffle i:first-child { animation: tarot-cut-left .45s ease-in-out both; }
+.tarot-shuffle i:last-child { animation: tarot-cut-right .45s ease-in-out both; }
+@keyframes tarot-cut-left { 0%,100% { transform: none; } 55% { transform: translateX(-62%) rotate(-17deg); } }
+@keyframes tarot-cut-right { 0%,100% { transform: none; } 55% { transform: translateX(62%) rotate(17deg); } }
+.tarot-pick-grid.is-dealt { animation: tarot-deal .3s ease-out both; }
+@keyframes tarot-deal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tarot-pick:disabled { color: var(--gold); background: var(--ink); opacity: .5; }
+
+.tarot-question { margin-bottom: 10px !important; }
+.tarot-question strong { display: inline-block; margin-right: .5em; color: var(--gold); }
+.tarot-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.tarot-options > div { padding: 8px; background: var(--panel); border: 1px solid var(--gold-soft); border-radius: 6px; overflow-wrap: anywhere; }
+.tarot-options dt { color: var(--gold); font-size: .82rem; }
+.tarot-options dd { margin: 0; }
+.tarot-overview { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.tarot-overview .fortune-card { margin: 0; }
+.tarot-overview .fortune-card:first-child { grid-column: 1 / -1; border-left: 3px solid var(--gold); }
+.tarot-overview .fortune-card:last-child { grid-column: 1 / -1; }
+.tarot-overview h4 { margin: 0; color: var(--gold); font: 600 1.06rem / 1.5 var(--serif); }
+.tarot-relations, .tarot-card-section { margin: 23px 0 14px; }
+.tarot-relations ol { padding-inline-start: 1.45em; }
+.tarot-relations li { margin: 9px 0; padding: 5px 9px; border-left: 1px solid var(--gold-soft); }
+.tarot-relations li p { margin: 2px 0; }
+.tarot-card-section ol { list-style: none; margin: 9px 0; padding: 0; }
+.tarot-card-detail { border: 1px solid var(--gold-soft); border-radius: 7px; margin: 7px 0; background: var(--panel); }
+.tarot-card-detail summary { display: flex; align-items: center; gap: 12px; padding: 9px 11px; min-height: 49px; cursor: pointer; }
+.tarot-card-detail summary::-webkit-details-marker { display: none; }
+.tarot-card-detail summary::after { content: "+"; color: var(--gold); margin-left: auto; }
+.tarot-card-detail[open] summary::after { content: "−"; }
+.tarot-card-detail summary small { display: block; color: var(--mist); font-size: .75rem; }
+.tarot-card-detail .card-index { color: var(--gold); font-variant-numeric: tabular-nums; }
+.tarot-card-detail .orientation { flex: 0 0 auto; margin-left: 0; }
+.tarot-card-notes { border-top: 1px solid var(--gold-soft); padding: 7px 11px; }
+.tarot-card-notes strong { color: var(--gold); }
+.tarot-share-dialog {
+  width: min(93vw, 620px); max-height: min(90vh, 740px); padding: 18px;
+  border: 1px solid var(--gold-soft); border-radius: 10px; background: var(--surface); color: var(--paper);
+}
+.tarot-share-dialog::backdrop { background: #070912c9; }
+.tarot-dialog-close { float: right; }
+.tarot-share-dialog > h2 { font-size: 25px; padding-right: 69px; }
+#tarotShareStatus:not(:empty) { margin-top: 8px; }
+@media (max-width: 520px) {
+  .tarot-form-grid, .tarot-overview { grid-template-columns: 1fr; }
+  .tarot-controls { display: grid; }
+  .spread-map { padding: 7px; }
+  .spread-map--celtic .spread-caption { overflow-wrap: anywhere; }
+  .tarot-card-detail summary { gap: 7px; }
+}
+
+
+.tarot-reading.no-motion .spread-flip { transition: none; }
+.tarot-reading.no-motion .spread-tile::after { animation: none; }
+
+.spread-map--celtic { max-width: 640px; }
+.tarot-reading.is-settled .spread-flip, .tarot-reading.is-settled .spread-front { transform: none; transition: none; }
+.tarot-reading.is-settled .spread-back { display: none; }
+.tarot-reading.is-settled .spread-tile { perspective: none; }
+.tarot-reading.is-settled .spread-flip { transform-style: flat; }
+.tarot-reading.is-settled .spread-front { backface-visibility: visible; -webkit-backface-visibility: visible; }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -292,14 +414,39 @@ button:disabled { cursor: default; opacity: .62; }
       <div class="save-row" hidden><button class="outline" type="button" data-save="couple">履歴に保存</button><span role="status"></span></div>
     </div>
   </section>
-<section class="view reading-view" hidden id="panel-tarot">
+<section class="view reading-view tarot-view" hidden id="panel-tarot">
     <div class="card-box">
       <h2 tabindex="-1">タロット</h2>
-      <label for="question">質問（任意）</label>
-      <input type="text" id="question" placeholder="例：今月の仕事運は？">
-      <button id="drawBtn">カードを引く</button>
-      <div class="result" aria-live="polite" id="tarotResult"></div>
-      <div class="save-row" hidden><button class="outline" type="button" data-save="tarot">履歴に保存</button><span role="status"></span></div>
+      <form id="tarotForm" class="tarot-form">
+        <label for="question">相談内容（任意）</label>
+        <textarea id="question" rows="2" maxlength="240" placeholder="例：今の仕事を続けるか、転職するか迷っています"></textarea>
+        <div class="tarot-form-grid">
+          <div>
+            <label for="tarotSpread">スプレッド</label>
+            <select id="tarotSpread" aria-describedby="tarotSpreadDescription"></select>
+          </div>
+          <div>
+            <label for="tarotTheme">テーマ</label>
+            <select id="tarotTheme"><option value="auto">相談内容・スプレッドから選ぶ</option></select>
+          </div>
+        </div>
+        <p id="tarotSpreadDescription" class="small"></p>
+        <div class="tarot-form-grid" id="tarotChoiceFields" hidden>
+          <div><label for="tarotChoiceA">選択肢A（任意）</label><input type="text" id="tarotChoiceA" maxlength="60" placeholder="例：今の職場で働く"></div>
+          <div><label for="tarotChoiceB">選択肢B（任意）</label><input type="text" id="tarotChoiceB" maxlength="60" placeholder="例：新しい仕事を探す"></div>
+        </div>
+        <div class="tarot-controls">
+          <label class="check-row"><input type="checkbox" id="tarotSelfPick"> 自分でカードを選ぶ</label>
+          <label class="check-row"><input type="checkbox" id="tarotReduceMotion"> アニメーションを軽減する</label>
+        </div>
+        <button id="drawBtn" type="submit">カードを引く</button>
+      </form>
+      <p id="tarotFeedback" class="small tarot-feedback" role="status"></p>
+      <div class="result" id="tarotResult"></div>
+      <div class="save-row" hidden>
+        <button class="outline" type="button" data-save="tarot">履歴に保存</button><span role="status"></span>
+        <button class="outline" type="button" id="tarotShareBtn">鑑定を共有</button>
+      </div>
     </div>
   </section>
 
@@ -350,6 +497,18 @@ button:disabled { cursor: default; opacity: .62; }
     <a href="#history" data-nav="history"><span aria-hidden="true">▤</span>鑑定履歴</a>
     <a href="#profile" data-nav="profile"><span aria-hidden="true">♙</span>プロフィール</a>
   </nav>
+  <dialog id="tarotShareDialog" class="tarot-share-dialog" aria-labelledby="tarotShareTitle">
+    <form method="dialog"><button class="outline tarot-dialog-close" type="submit" aria-label="共有を閉じる">閉じる</button></form>
+    <h2 id="tarotShareTitle">鑑定を共有</h2>
+    <label class="check-row" id="tarotShareChoice"><input type="checkbox" id="tarotShareQuestion"> 相談内容と選択肢を含める</label>
+    <label for="tarotShareText">共有するテキスト</label>
+    <textarea id="tarotShareText" rows="9" readonly></textarea>
+    <div class="button-row">
+      <button type="button" id="tarotCopyShare">コピー</button>
+      <button class="outline" type="button" id="tarotNativeShare" hidden>端末の共有メニュー</button>
+    </div>
+    <p class="small" id="tarotShareStatus" role="status"></p>
+  </dialog>
   <noscript><p class="noscript">鑑定機能を使うには、ブラウザでJavaScriptを有効にしてください。</p></noscript>
   <script>
 // 占いの共通処理（日付・乱数・入力チェック）
@@ -1505,9 +1664,9 @@ const BIRTHDAY_NUMBERS = {
 };
 const MAJOR = [
   ["愚者", "自由と新しい始まり。純粋な気持ちで一歩踏み出す時です。", "軽率な行動や無計画さに注意が必要です。"],
-  ["魔術師", "創造力と実行力。手元の資源を活かすと好機が訪れます。", "空回りや手段の選び方に迷いが生じています。"],
+  ["魔術師", "創造力と実行力。手元の資源を活かせる場面を探してみましょう。", "空回りや手段の選び方に迷いが生じています。"],
   ["女教皇", "直感と静かな知性。内面の声に耳を傾けましょう。", "本音が見えにくく、感情を抑えがちです。"],
-  ["女帝", "豊かさと育成。人間関係や創作活動が実を結びます。", "依存しすぎたり、停滞したりする傾向があります。"],
+  ["女帝", "豊かさと育成。人間関係や創作活動を、無理なく育てる視点です。", "依存しすぎたり、停滞したりする傾向があります。"],
   ["皇帝", "安定と責任。計画的に進めることで信頼を得られます。", "支配的になったり、頑固さが出やすい時です。"],
   ["教皇", "導きと学び。信頼できる人の助言が役立ちます。", "形式にとらわれ、柔軟性を失いやすくなっています。"],
   ["恋人", "愛と選択。心の声を基準に決断すると良い結果に繋がります。", "価値観のズレや迷いが生じやすい時です。"],
@@ -1520,10 +1679,10 @@ const MAJOR = [
   ["死神", "終わりと再生。古いものを手放すと新しい流れが生まれます。", "変化への抵抗があり、手放せずにいる状態です。"],
   ["節制", "調和と節度。無理のないバランスを大切にしましょう。", "極端な行動や、バランスの乱れが出やすい時です。"],
   ["悪魔", "執着と誘惑。自分を縛るものに気づくことが大切です。", "束縛から少しずつ解放される時です。"],
-  ["塔", "突然の変化と覚醒。混乱の後に真実が見えてきます。", "変化を先延ばしにすると負担が大きくなります。"],
+  ["塔", "突然の変化と覚醒。慣れていた前提が変わったとき、何を見直せるか考える象徴です。", "変化を先延ばしにすると負担が大きくなります。"],
   ["星", "希望と癒し。前向きな気持ちが未来を照らします。", "自信を失いやすい時です。"],
   ["月", "不安と想像。迷いがある時は慎重に判断しましょう。", "不安が和らぎ、本当の姿が見えてくる時です。"],
-  ["太陽", "成功と喜び。明るいエネルギーが周りにも広がります。", "一時的に喜びが曇る可能性があります。"],
+  ["太陽", "成功と喜び。喜びを周りと分かち合うことを表します。", "一時的に喜びが曇る可能性があります。"],
   ["審判", "覚醒と再出発。過去を振り返り、新しい一歩へ進みましょう。", "後悔が足かせになりやすい時です。"],
   ["世界", "完成と達成。ひとつの区切りを迎え、次の段階へ進む時です。", "あと一歩のところで足踏みしている状態です。"]
 ];
@@ -3119,7 +3278,7 @@ const TAROT_DATA = {
       overall: "豊かさと実りの時期です。育ててきたものが形になり、周囲に恵みを広げていけるでしょう。",
       love: "温かく包み込む愛情が、関係を豊かにします。相手を大切にする行動が、深い信頼を育てます。",
       work: "創造性や人を育てる力が、評価につながります。チームの成果を、丁寧に喜び合ってください。",
-      money: "計画的に育てた資産や、家計の安定が実を結びます。ゆとりを、暮らしの質に還元してみてください。",
+      money: "これまでの家計の工夫から、暮らしのゆとりにつながったものを振り返ってください。",
       people: "周囲との和やかな関係が、支えとなります。感謝の言葉を、日常的に伝えてみてください。"
     },
     rev: {
@@ -3235,8 +3394,8 @@ const TAROT_DATA = {
   "major-10": {
     name: "運命の輪",
     up: {
-      overall: "流れが大きく変わる好機です。今の流れに乗ることで、思いがけない良い展開が訪れるでしょう。",
-      love: "関係が動き出すきっかけが訪れます。タイミングを逃さず、素直に行動してみてください。",
+      overall: "流れが大きく変わる好機です。変化の中で、自分で選べる余地を探してみてください。",
+      love: "関係を動かすきっかけとして、自然に伝えられる一言を考えてみてください。",
       work: "新しい機会や、転機が訪れやすい時期です。チャンスを前向きに受け止めてください。",
       money: "収入や支出の流れに、良い変化が起きやすい時期です。情報を素早くつかむことが大切です。",
       people: "縁が広がりやすい時期です。新しい出会いを大切にし、自分から声をかけてみてください。"
@@ -3337,7 +3496,7 @@ const TAROT_DATA = {
   "major-16": {
     name: "塔",
     up: {
-      overall: "突然の変化が訪れ、古い体制が崩れる時期です。混乱の中に、新しい真実が見えてきます。",
+      overall: "想定が変わったときに何を残し、何を見直すかを考えるカードです。判断に必要な情報を一つずつ確認してください。",
       love: "関係に大きな変化が起きることがあります。驚きの中でも、本当の気持ちを確かめてください。",
       work: "急な組織変更や、予定の崩れが起きやすい時期です。柔軟に対応し、次の道を探してください。",
       money: "予想外の出費や、収入の変動が起きることがあります。備えを見直し、冷静に対処してください。",
@@ -3423,7 +3582,7 @@ const TAROT_DATA = {
     name: "世界",
     up: {
       overall: "ひとつの区切りが完成し、大きな達成を迎える時期です。これまでの道のりを、誇りに思ってください。",
-      love: "関係が安定し、満ち足りた時間が訪れます。互いの存在の大切さを、言葉にしてみてください。",
+      love: "関係に安心を感じられる場面を思い出し、互いの存在の大切さを言葉にしてみてください。",
       work: "目標や計画が、形として完成へ近づきます。成果を喜び、次の挑戦に備えてください。",
       money: "積み重ねてきた努力が、豊かさとなって実ります。達成した目標を、ひとつずつ確認してください。",
       people: "多くの人とのつながりが、大きな支えになります。感謝を伝えることで、絆がさらに広がります。"
@@ -3584,7 +3743,7 @@ Object.assign(TAROT_DATA, {
       overall: "あと少しで目標に届く、粘り強さが報われる時期です。これまでの忍耐を信じて進んでください。",
       love: "信頼が育ち、関係が安定に近づいています。焦らず、相手を信じて歩んでください。",
       work: "最後の詰めが大切な時期です。慎重に仕上げることで、確かな成果が得られます。",
-      money: "積み立てや準備が、実を結ぶ直前の時期です。",
+      money: "積み立ての進み具合を確認し、今の生活に合うペースか振り返ってください。",
       people: "人間関係の土台が、しっかりと築かれています。"
     },
     rev: {
@@ -3616,7 +3775,7 @@ Object.assign(TAROT_DATA, {
     name: "ワンドのペイジ",
     up: {
       overall: "新しい情熱を持つ若い使者のように、好奇心が刺激される時期です。新しい学びを楽しんで始めてください。",
-      love: "新鮮なときめきが訪れます。自分から、気軽に声をかけてみてください。",
+      love: "新鮮に感じることに目を向け、安心できる場で気軽に声をかけてみてください。",
       work: "新しい分野への挑戦や、学びの機会に恵まれます。",
       money: "新しい情報から、小さな収入のきっかけが生まれそうです。",
       people: "明るい人との出会いが、刺激を与えてくれます。"
@@ -3684,7 +3843,7 @@ Object.assign(TAROT_DATA, {
     name: "カップのエース",
     up: {
       overall: "心が満たされる、新しい感情の始まりです。素直な気持ちを大切にしてください。",
-      love: "愛情が芽生え、心が通じ合う喜びが訪れます。",
+      love: "気持ちが通じたと感じた場面を振り返り、何を分かち合えたか考えてみてください。",
       work: "やりがいを感じられる、新しい仕事との出会いがあります。",
       money: "心から満足できる支出や、豊かさを感じる時期です。",
       people: "温かな縁が生まれ、心の交流が深まります。"
@@ -3752,7 +3911,7 @@ Object.assign(TAROT_DATA, {
     name: "カップの5",
     up: {
       overall: "失ったものを悲しむ時期ですが、残されたものにも目を向けてください。",
-      love: "別れや心の痛みを経験し、深く学ぶ時期です。",
+      love: "心の痛みがあるなら、急いで意味をつけず、安心して話せる相手や休む時間を探してください。",
       work: "失敗や挫折から、大切な教訓を得られます。",
       money: "損失を受け止め、次の計画を見直す時期です。",
       people: "喪失感の中で、支えてくれる人の存在に気づけます。"
@@ -3836,7 +3995,7 @@ Object.assign(TAROT_DATA, {
   "minor-cups-10": {
     name: "カップの10",
     up: {
-      overall: "心の平和と、家族や身近な人との幸せが訪れる時期です。足元の温かさを大切にしてください。",
+      overall: "家族や身近な人と、心が落ち着く習慣を育てることに目を向けてください。",
       love: "二人の関係が、穏やかで幸せな形で続いていきます。",
       work: "周囲との協力が、安定した成果を生みます。",
       money: "家計の安定や、家族の支えが安心をもたらします。",
@@ -3928,7 +4087,7 @@ Object.assign(TAROT_DATA, {
     name: "ソードのエース",
     up: {
       overall: "明晰な思考と、真実を見極める力が冴える時期です。考えを整理し、言葉にしてみてください。",
-      love: "お互いの本音を、正直に伝え合える機会が訪れます。",
+      love: "お互いの本音を安心して伝えられる場を選んでみてください。",
       work: "問題の核心を捉え、新しい方針を決めるのに適しています。",
       money: "情報を正確に整理すると、判断を誤らずに済みます。",
       people: "率直で誠実な会話が、誤解を解く力になります。"
@@ -4167,9 +4326,9 @@ Object.assign(TAROT_DATA, {
     up: {
       overall: "新しい豊かさの種がまかれる時期です。現実的な一歩を、確かに踏み出してください。",
       love: "安定した関係を築くための、確かな一歩が生まれます。",
-      work: "新しい仕事や、成果につながるチャンスが訪れます。",
+      work: "取り組みたい仕事を一つ挙げ、機会を探すために取れる行動を考えてください。",
       money: "収入や財産を増やす、新しい機会が見つかりそうです。",
-      people: "信頼できる人と、実りのある関係が始まります。"
+      people: "小さな協力を通じて、信頼を築けそうな相手との接点を探してください。"
     },
     rev: {
       overall: "好機を逃しやすく、足元が揺らいでいる状態です。現実的な計画を立て直してください。",
@@ -4318,9 +4477,9 @@ Object.assign(TAROT_DATA, {
   "minor-pentacles-10": {
     name: "ペンタクルの10",
     up: {
-      overall: "家族や身近な人との、確かな繁栄が訪れる時期です。長く続く幸せを、大切に育ててください。",
+      overall: "家族や身近な人と長く続けたい習慣を考え、無理のない形で育ててください。",
       love: "長く続く信頼と、安定した家庭の幸せが育ちます。",
-      work: "長期的な仕事の成果が、形として実を結びます。",
+      work: "これまで積み重ねた成果を記録し、今後も続けたい工夫を言葉にしてください。",
       money: "資産を次の世代へつなぐ計画を考えるのに、よい時期です。",
       people: "家族や仲間との、深い絆が守られます。"
     },
@@ -4337,7 +4496,7 @@ Object.assign(TAROT_DATA, {
     up: {
       overall: "新しい学びと、実践への意欲が高まる時期です。小さな努力を、丁寧に積み重ねてください。",
       love: "相手との関係を、誠実に育てていこうとする時期です。",
-      work: "新しい技術や資格に挑戦する機会が訪れます。",
+      work: "気になる技術や資格を一つ調べ、必要な時間や費用を見積もってください。",
       money: "堅実な計画を立て、少しずつ資産を増やすことができます。",
       people: "真面目な姿勢が、周囲からの信頼を得ます。"
     },
@@ -4403,281 +4562,589 @@ Object.assign(TAROT_DATA, {
 });
 </script>
 <script>
-// タロット占い（計算と表示）
-// 鑑定データ（TAROT_DATA）は、tarot-data.js 以降のファイルで追加します。
-const TAROT_THEMES = {
-  overall: { label: "総合運" },
-  love: { label: "恋愛" },
-  work: { label: "仕事" },
-  money: { label: "金運" },
-  people: { label: "人間関係" }
-};
-const TAROT_POSITIONS_3 = ["過去", "現在", "未来"];
-const TAROT_SUIT_LABELS = { wands: "ワンド", cups: "カップ", swords: "ソード", pentacles: "ペンタクル" };
-
-// テーマ別の具体的な行動アドバイス（正位置が多い場合は up、逆位置が多い場合は rev）
-const TAROT_ACTIONS = {
-  overall: {
-    up: [
-      "今週のうちに、懸案を一つ片付けてみてください。",
-      "朝の数分で、今の目標を紙に書き出してみてください。",
-      "迷ったときは、信頼できる人に一言相談してみてください。"
+// Positions are listed in draw order. Layout cells refer to those positions (1-based).
+const TAROT_SPREADS = {
+  one: {
+    label: "ワンオラクル",
+    description: "ひとつの問いに対して、今の状況と小さな一歩を読みます。",
+    theme: "overall",
+    positions: [["focus", "今の着眼点", "今日ひとつ意識すること", "focus"]],
+    layout: [[1]],
+    anchors: [0, 0, 0, 0],
+    links: []
+  },
+  three: {
+    label: "スリーカード",
+    description: "過去の影響、現在、今後の可能性を見渡します。",
+    theme: "overall",
+    positions: [
+      ["past", "過去", "今の状況につながった経験", "past"],
+      ["present", "現在", "いま意識したいこと", "focus"],
+      ["future", "今後の可能性", "今の選び方から広がる方向", "possibility"]
     ],
-    rev: [
-      "予定を一つ減らし、休息の時間を確保してください。",
-      "大事な判断は、一晩置いてから決めてください。",
-      "焦りを感じたら、やるべきことを一つに絞ってください。"
-    ]
+    layout: [[1, 2, 3]],
+    anchors: [1, 2, 1, 2],
+    links: [[0, 1, "過去の経験が今にどうつながるか"], [1, 2, "今の選び方から何が広がるか"]]
   },
   love: {
-    up: [
-      "気持ちを、言葉で一度はっきり伝えてみてください。",
-      "相手の好きなことを尋ね、会話の時間を増やしてみてください。",
-      "感謝の言葉を、照れずに直接伝えてみてください。"
+    label: "恋愛鑑定",
+    description: "自分の気持ち、相手との接点、関係の育て方を整理します。",
+    theme: "love",
+    positions: [
+      ["self", "自分の気持ち", "自分が大切にしたい願い", "focus"],
+      ["other", "相手との接点", "相手の言動から確かめられること", "external"],
+      ["bond", "関係の現在地", "二人で共有できること", "focus"],
+      ["tension", "すれ違いの種", "違いを無理なく扱うための目印", "challenge"],
+      ["step", "関係を育てる一歩", "自分から試せる小さな働きかけ", "action"]
     ],
-    rev: [
-      "相手に期待しすぎず、自分の気持ちを整理してください。",
-      "返信を急がず、落ち着いてから言葉を選んでください。",
-      "一人の時間を大切にし、自分を満たすことを優先してください。"
-    ]
+    layout: [[1, 0, 2], [0, 3, 0], [4, 0, 5]],
+    anchors: [2, 4, 3, 4],
+    links: [[0, 1, "自分の願いと相手の言動を照らし合わせる視点"], [2, 3, "関係の現在地から見えるすれ違い"], [3, 4, "すれ違いを対話につなげる視点"]]
   },
   work: {
-    up: [
-      "今の役割を見直し、伸ばしたい強みを一つ決めてください。",
-      "締め切りの前に、進捗を上司や同僚と共有してください。",
-      "新しい仕事に、小さく挑戦する機会を一つ作ってください。"
+    label: "仕事・転職鑑定",
+    description: "強みと制約を整理し、仕事や転職の次の一手を考えます。",
+    theme: "work",
+    positions: [
+      ["current", "仕事の現在地", "現状を支配している条件", "focus"],
+      ["strength", "活かせる強み", "これまでに培った資源", "resource"],
+      ["constraint", "見直す制約", "時間・条件・負担のうち整理できる点", "challenge"],
+      ["opportunity", "開ける選択肢", "調べたり試したりできる方向", "possibility"],
+      ["first_step", "次の一手", "判断材料を増やすための行動", "action"]
     ],
-    rev: [
-      "作業の優先順位を一つに絞り、残りは後回しにしてください。",
-      "一度手を止めて、やり方に無理がないか振り返ってください。",
-      "困っていることを、早めに周囲へ相談してください。"
-    ]
+    layout: [[0, 1, 0], [2, 3, 4], [0, 5, 0]],
+    anchors: [0, 3, 2, 4],
+    links: [[1, 2, "強みを制約の中で活かす方法"], [2, 3, "制約と検討できる選択肢"], [3, 4, "選択肢を試すための準備"]]
   },
-  money: {
-    up: [
-      "今月の収入と支出を、一度書き出して確認してください。",
-      "将来のための積み立てを、無理のない金額で始めてみてください。",
-      "興味のある分野の学びに、適切な予算を使ってみてください。"
+  choice: {
+    label: "二者択一",
+    description: "選択肢A・Bの利点と負担を比べ、自分の判断軸を言葉にします。",
+    theme: "overall",
+    positions: [
+      ["criteria", "判断の軸", "二つの選択肢を比べる基準", "focus"],
+      ["a_start", "Aの入り口", "Aを試すとき最初に向き合うこと", "action"],
+      ["a_benefit", "Aの可能性", "Aで得られるかもしれない価値", "possibility"],
+      ["a_cost", "Aの負担", "Aを支えるために必要な条件", "challenge"],
+      ["b_start", "Bの入り口", "Bを試すとき最初に向き合うこと", "action"],
+      ["b_benefit", "Bの可能性", "Bで得られるかもしれない価値", "possibility"],
+      ["b_cost", "Bの負担", "Bを支えるために必要な条件", "challenge"]
     ],
-    rev: [
-      "欲しいものは、三日たってからもう一度考えてください。",
-      "契約や支払いの内容を、もう一度確認してください。",
-      "無駄な定期的な支払いがないか、点検してください。"
-    ]
+    layout: [[0, 1, 0], [2, 0, 5], [3, 0, 6], [4, 0, 7]],
+    anchors: [0, 2, 3, 0],
+    links: [[1, 2, "Aで準備することと得られる可能性"], [2, 3, "Aの魅力と引き受ける負担"], [4, 5, "Bで準備することと得られる可能性"], [5, 6, "Bの魅力と引き受ける負担"], [2, 5, "二つに共通する価値と異なる視点"]]
   },
-  people: {
-    up: [
-      "最近連絡の取れていない人に、近況を尋ねるメッセージを送ってください。",
-      "相手の話を最後まで聞き、要点を言い直してみてください。",
-      "身近な人に、感謝を言葉にして伝えてください。"
+  hexagram: {
+    label: "ヘキサグラム",
+    description: "過去・現在・今後に加え、周囲と自分の意識を六角形と中心から読みます。",
+    theme: "overall",
+    positions: [
+      ["past", "過去", "これまでの経緯", "past"],
+      ["present", "現在", "目の前で起きていること", "focus"],
+      ["future", "今後の可能性", "今後、育てられそうな方向", "possibility"],
+      ["advice", "助言", "状況に働きかける方法", "action"],
+      ["surroundings", "周囲の状況", "周りの人や環境から確かめる材料", "external"],
+      ["inner", "自分の内面", "気持ちと期待の向かう先", "inner"],
+      ["integration", "全体の着眼点", "六つの視点を結びつける中心", "focus"]
     ],
-    rev: [
-      "誤解がありそうな相手には、思い込まずに直接確かめてください。",
-      "言いたいことは、感情が落ち着いてから伝えてください。",
-      "無理に付き合わず、心地よい距離を保つことも大切です。"
-    ]
+    layout: [[0, 1, 0], [5, 0, 2], [0, 7, 0], [4, 0, 6], [0, 3, 0]],
+    anchors: [6, 2, 5, 3],
+    links: [[0, 2, "過去の経験から今後に持ち越すもの"], [1, 5, "表に見える状況と内面の期待"], [4, 3, "周囲の条件を受けた働きかけ"], [5, 6, "自分の本音を全体の着眼点につなぐ方法"]]
+  },
+  celtic: {
+    label: "ケルト十字",
+    description: "中心と交差する課題、時間の流れ、周囲と自分の見方を10枚で読みます。",
+    theme: "overall",
+    positions: [
+      ["present", "現在", "相談の中心にある状況", "focus"],
+      ["crossing", "交差する課題", "今の状況に働く抵抗や補助", "challenge"],
+      ["foundation", "土台", "言葉にしにくい前提や習慣", "inner"],
+      ["past", "近い過去", "現在につながった経験", "past"],
+      ["ideal", "意識と目標", "自分が目指したいこと", "possibility"],
+      ["near", "近い展開", "次に気づける小さな変化", "possibility"],
+      ["self", "自分の姿勢", "変えられる受け止め方や行動", "action"],
+      ["environment", "環境", "周囲にある事実や資源", "external"],
+      ["hopes", "希望と懸念", "期待や不安が示す価値観", "inner"],
+      ["outcome", "今後の可能性", "今の条件を見直した先の方向", "possibility"]
+    ],
+    layout: [[0, 5, 0, 0, 0, 10], [4, 1, 2, 6, 0, 9], [0, 3, 0, 0, 0, 8], [0, 0, 0, 0, 0, 7]],
+    anchors: [0, 9, 1, 6],
+    links: [[0, 1, "現在と、それに交差する課題"], [2, 4, "見えにくい前提と掲げた目標"], [3, 5, "過去から近い展開に続くパターン"], [6, 7, "自分の姿勢と周囲の条件"], [8, 9, "期待や不安を今後の判断に活かす視点"], [5, 9, "まず起きる小さな変化と長めの見通し"]]
   }
 };
+</script>
+<script>
+// Local interpretation rules. The resulting object is JSON-serializable.
+const LunaTarot = (() => {
+  const themes = {
+    overall: { label: "総合運", lens: "何に注意を向けるか", action: "自分で変えられる点を一つ選び、小さく試して手応えを記録してください。" },
+    love: { label: "恋愛", lens: "自分の気持ちと二人の距離感", action: "伝えたいことを一文にして、安心して話せるタイミングを選んでください。" },
+    work: { label: "仕事", lens: "働き方・役割・選択肢", action: "必要な条件を三つ挙げ、一つは求人票や経験者への質問で確かめてください。" },
+    money: { label: "金運", lens: "支出の優先順位と余裕", action: "実際の金額と期限を並べ、見直せる支出や条件を一つだけ選んでください。" },
+    people: { label: "人間関係", lens: "会話と互いの境界", action: "自分の希望を一つ言葉にして、相手の希望とは分けて確認してください。" }
+  };
 
-const TAROT_THEME_CLOSERS = {
-  overall: "全体の流れを信じ、一歩ずつ丁寧に進んでください。",
-  love: "相手の気持ちと自分の気持ちを、どちらも大切にしてください。",
-  work: "目の前の仕事を積み重ねることが、次の評価につながります。",
-  money: "お金の流れを見える形にすることが、安心の土台になります。",
-  people: "相手の立場を想像しながら、言葉を選んでください。"
-};
-
-// カードの識別子（鑑定データのキー）
-function tarotCardId(card) {
-  if (card.type === "major") {
-    return `major-${pad2(MAJOR.findIndex(m => m[0] === card.name))}`;
-  }
-  return `minor-${card.suit}-${pad2(card.rank)}`;
-}
-
-// テーマ別の鑑定文（データがない場合は null）
-function tarotThemeText(card, theme, reversed) {
-  const data = TAROT_DATA[tarotCardId(card)];
-  if (!data) return null;
-  return data[reversed ? "rev" : "up"][theme] ?? null;
-}
-
-// 3枚の関連性
-function buildTarotRelation(picks) {
-  const lines = [];
-  const majorCount = picks.filter(c => c.type === "major").length;
-  const reversedCount = picks.filter(c => c.reversed).length;
-  const suitCounts = {};
-  picks.forEach(c => { if (c.suit) suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1; });
-  const dominant = Object.entries(suitCounts).sort((a, b) => b[1] - a[1])[0];
-
-  if (majorCount === 3) {
-    lines.push("三枚すべてが大アルカナで、人生の大きな流れを示す配置です。");
-  } else if (majorCount === 2) {
-    lines.push("大アルカナが二枚含まれ、出来事の意味が深く響き合っています。");
-  } else if (dominant && dominant[1] >= 2) {
-    lines.push(`${TAROT_SUIT_LABELS[dominant[0]]}のカードが重なっており、テーマが一貫しています。`);
-  } else {
-    lines.push("三枚はそれぞれ異なるテーマを持ち、順番に流れが移り変わる配置です。");
-  }
-
-  const reversedLines = [
-    "三枚とも正位置で、エネルギーが素直に流れています。",
-    "逆位置が一枚あり、そこに意識を向けると流れが整います。",
-    "逆位置が二枚あり、内面の調整が鍵になります。",
-    "三枚とも逆位置で、焦らず立て直す時期を示しています。"
+  const intents = [
+    { key: "distance", pattern: /復縁|元恋人|元彼|元カノ|片思い|片想い|告白|気持ち.*相手|相手.*気持ち|連絡|返信/u, theme: "love", lens: "期待している距離感と、実際に交わせる言葉", action: "推測と確認できた事実を分け、連絡するなら負担の少ない一言から始めてください。" },
+    { key: "relationship", pattern: /恋愛|恋人|パートナー|結婚|デート|交際|両思い|好きな人/u, theme: "love", lens: "自分の希望と二人で合意できるペース", action: "望んでいることを一つだけ伝え、相手がどう受け止めたかを確認してください。" },
+    { key: "career", pattern: /転職|退職|求人|面接|独立|異動|副業|就職/u, theme: "work", lens: "動き出す前に確かめたい条件と準備", action: "譲れない労働条件を三つ書き、現状と候補を同じ基準で比べてください。" },
+    { key: "workload", pattern: /仕事|職場|上司|同僚|企画|プロジェクト|昇進|締め切り/u, theme: "work", lens: "役割と作業負担のうち自分で調整できるもの", action: "今週の優先事項を一つ選び、期限と期待される成果を関係者に確認してください。" },
+    { key: "budget", pattern: /お金|貯金|出費|予算|金運|収入|支出|買い物|家計/u, theme: "money", lens: "満たしたい目的と維持できる負担", action: "予算の上限を先に決め、猶予を置いて代替案と比べてください。" },
+    { key: "boundaries", pattern: /友達|友人|家族|親子|人間関係|仲直り|距離|境界/u, theme: "people", lens: "相手を尊重しながら保ちたい自分の境界", action: "話しやすい事実を一つ選び、希望と引き受けられる範囲を伝えてください。" },
+    { key: "decision", pattern: /べき|迷|選|決め|どちら|どっち|続け|始め/u, theme: "overall", lens: "判断基準とあとから見直せる余地", action: "結論を出す条件を一つ書き、後戻りしやすい方法で試して比較してください。" }
   ];
-  lines.push(reversedLines[reversedCount]);
 
-  lines.push(`${picks[0].name}から${picks[1].name}へ、流れが移り変わっています。`);
-  lines.push(`その流れは、${picks[2].name}が示す未来へとつながっていきます。`);
-  return lines;
-}
+  const domains = {
+    vision: ["長期の見通し", "短期の期待と長期の希望を書き分ける"],
+    action: ["行動と意欲", "時間を区切って、小さな行動を一つ試す"],
+    feeling: ["感情とつながり", "いまの気持ちと他者への希望を言葉にする"],
+    thought: ["情報と判断", "確かめた事実と仮の解釈を二列に分ける"],
+    material: ["生活の条件と資源", "使える時間・費用・協力者を具体的に書く"]
+  };
+  const suitDomains = { wands: "action", cups: "feeling", swords: "thought", pentacles: "material" };
+  const majorSymbols = [
+    ["新しい視点", "vision"], ["手持ちの力を使うこと", "action"], ["静かに見極めること", "thought"],
+    ["育てる余地", "feeling"], ["役割と秩序", "material"], ["教わった基準", "thought"],
+    ["価値観を確かめる選択", "feeling"], ["意思を向ける先", "action"], ["穏やかな粘り強さ", "action"],
+    ["一人で考える時間", "thought"], ["状況が変わる余地", "vision"], ["公平な判断基準", "thought"],
+    ["見方を変える余裕", "thought"], ["区切りと移行", "vision"], ["無理のない調整", "material"],
+    ["気づかないうちに生まれた執着", "feeling"], ["前提を点検する機会", "vision"],
+    ["続けたい希望", "vision"], ["曖昧さとの付き合い方", "feeling"], ["率直さと明るさ", "feeling"],
+    ["経験を振り返る機会", "vision"], ["積み重ねの統合", "vision"]
+  ];
+  const rankSymbols = [
+    "小さな始まり", "釣り合いと選択", "協力と展開", "安定と休息", "葛藤から得られる材料",
+    "調和と見直し", "試行と備え", "変化の進み方", "積み重ねと境界", "完了と引き受ける範囲",
+    "学ぶ姿勢", "行動の速さ", "成熟した関わり", "役割と責任"
+  ];
+  const roles = {
+    past: (keyword) => `経験のうち「${keyword}」に関わるものを振り返り、今も役立つ習慣を探す視点です。`,
+    focus: (keyword) => `今の状況を「${keyword}」から見ると、急いで決める必要のある点と待てる点を見分けやすくなります。`,
+    external: (keyword) => `周囲については「${keyword}」を手がかりに、相手の言動や利用できる環境を観察してください。`,
+    challenge: (keyword) => `「${keyword}」に負担が集中していないか見直し、事前に整えたい条件を探します。`,
+    action: (keyword) => `「${keyword}」を、今の自分ができる範囲の行動に落とし込む位置です。`,
+    possibility: (keyword) => `今の条件を整えたとき、「${keyword}」の方向に何を育てられるか考える位置です。`,
+    resource: (keyword) => `「${keyword}」に関わる得意なことや協力を得られる相手が手がかりです。`,
+    inner: (keyword) => `「${keyword}」に関する期待や不安を書き出し、自分が守りたい価値を探す位置です。`
+  };
 
-// 鑑定全体のまとめ（1枚引き・3枚引き共通）
-function buildTarotResultSummary(picks, theme) {
-  const isThree = picks.length === 3;
-  const lines = [];
-  if (isThree) {
-    lines.push(pickRandom(OPENERS));
-    lines.push(...buildTarotRelation(picks));
-  } else {
-    const c = picks[0];
-    lines.push(`${c.name}（${c.reversed ? "逆位置" : "正位置"}）が、${TAROT_THEMES[theme].label}の今の流れを映しています。`);
+  function contextFor(question, selection, spread) {
+    let theme = Object.hasOwn(themes, selection) ? selection : spread.theme;
+    let candidates = intents.filter(item => item.pattern.test(question));
+    if (selection !== "auto" || spread.theme !== "overall") {
+      candidates = candidates.filter(item => item.theme === theme || item.theme === "overall");
+    } else if (candidates.length) {
+      theme = candidates[0].theme;
+    }
+    const intent = candidates[0];
+    return { theme, label: themes[theme].label, intent: intent?.key || "general",
+      lens: intent?.lens || themes[theme].lens, action: intent?.action || themes[theme].action };
   }
 
-  const reversedCount = picks.filter(c => c.reversed).length;
-  const tone = reversedCount * 2 >= picks.length ? "rev" : "up";
-  const actions = shuffle(TAROT_ACTIONS[theme][tone]).slice(0, 2);
+  function interpretCard(card, position, theme) {
+    const image = cardImagePath(card);
+    const id = image.split("/").at(-1).slice(0, -".png".length);
+    const [key, label, prompt, role] = position;
+    const [keyword, domain] = card.type === "major"
+      ? majorSymbols[Number(id.slice(-2))]
+      : [`${domains[suitDomains[card.suit]][0]}における${rankSymbols[card.rank - 1]}`, suitDomains[card.suit]];
+    const orientation = card.reversed ? "reversed" : "upright";
+    const placement = roles[role](keyword) + (card.reversed
+      ? " 逆位置は、負担のかかり方や進め方を小さく調整する視点として扱います。"
+      : " 正位置は、今すでに使える資源や始めやすいことに目を向ける視点です。");
+    return {
+      id, name: card.name, orientation, type: card.type, suit: card.suit, rank: card.rank ?? null,
+      position: { key, label, prompt, role }, keyword, domain,
+      basic: `「${keyword}」を象徴するカードです。`,
+      orientationMeaning: card.reversed ? card.rev : card.up,
+      themeMeaning: TAROT_DATA[id][card.reversed ? "rev" : "up"][theme],
+      placement
+    };
+  }
 
-  let html = `<strong>【${isThree ? "総合鑑定" : "一枚の鑑定"}】</strong>`;
-  html += lines.map(l => `<p>${escapeHtml(l)}</p>`).join("");
-  html += `<p><strong>${TAROT_THEMES[theme].label}に向けた具体的な行動：</strong></p>`;
-  html += actions.map(a => `<p>・${escapeHtml(a)}</p>`).join("");
-  html += `<p>${escapeHtml(TAROT_THEME_CLOSERS[theme])}</p>`;
-  return html;
-}
+  function cardRelationship(first, second) {
+    const shared = first.domain === second.domain;
+    const a = domains[first.domain][0], b = domains[second.domain][0];
+    if (shared && first.orientation === second.orientation) {
+      return first.orientation === "reversed"
+        ? `二枚とも「${a}」の調整を促します。両方を同時に直すより、先に負担の大きいほうを小さく見直してください。`
+        : `「${a}」が二つの位置で重なります。${first.position.label}にある「${first.keyword}」を、${second.position.label}の「${second.keyword}」へどう活かせるか考えてください。`;
+    }
+    if (shared) {
+      const usable = first.orientation === "upright" ? first : second;
+      const held = usable === first ? second : first;
+      return `共通する「${a}」の中でも、${usable.position.label}に取り組みやすさがあり、${held.position.label}には調整の余地があります。使える手がかりを残しながら、進め方を小さく変えてみましょう。`;
+    }
+    if (first.orientation === "reversed" || second.orientation === "reversed") {
+      const both = first.orientation === second.orientation;
+      return `「${a}」と「${b}」は別々の論点です。${both
+        ? "両方に負担がある場合は、一度に進めず優先順位を決めてください。"
+        : `${(first.orientation === "reversed" ? first : second).position.label}で負担や前提を見直すと、もう一方で使える手がかりが見つけやすくなります。`}`;
+    }
+    if (first.rank && first.rank === second.rank) {
+      return `同じ数字が異なる領域に出ています。「${a}」と「${b}」で似た流れが起きていないか探し、一方で役立った工夫をもう一方に応用できるか考えてください。`;
+    }
+    return `「${a}」で分かったことを「${b}」の判断材料にできます。二つを結びつけ、何があれば次の行動を起こしやすくなるか具体化してください。`;
+  }
 
-// カードの表示（既存のフリップ演出を使用）
-function renderTarotReading(picks, theme, question) {
-  clearTarotTimers();
-  const count = picks.length;
-  const positions = count === 3 ? TAROT_POSITIONS_3 : ["今の状況"];
-  const sigils = shuffle(PLANET_SIGILS).slice(0, count);
+  function overallPattern(cards) {
+    if (cards.length === 1) return "";
+    const counts = new Map();
+    cards.forEach(card => counts.set(card.domain, (counts.get(card.domain) || 0) + 1));
+    const largest = Math.max(...counts.values());
+    const recurring = [...counts].filter(([, count]) => count === largest && count > 1);
+    const reversed = cards.filter(card => card.orientation === "reversed").length;
+    const pattern = recurring.length
+      ? `配置を横断して「${recurring.map(([key]) => domains[key][0]).join("・")}」が繰り返されています。`
+      : "各カードが異なる領域を映しているため、問題を一つにまとめず、論点ごとに整理しやすい配置です。";
+    const tone = reversed === 0 ? "使える材料を一つ選び、行動に移して反応を見てください。"
+      : reversed * 2 >= cards.length ? "負担や思い込みの調整から始めると、次の判断材料を集めやすくなります。"
+        : "動きやすい部分を活かしながら、引っかかる部分を小さく調整してください。";
+    return pattern + tone;
+  }
 
-  let html = `<p class="small">テーマ：${TAROT_THEMES[theme].label}（${count === 3 ? "3枚引き" : "1枚引き"}）</p>`;
-  if (question) html += `<p><strong>質問：</strong>${escapeHtml(question)}</p>`;
+  function makeReading({ spreadId, picks, question, selection, options }) {
+    const spread = TAROT_SPREADS[spreadId];
+    const context = contextFor(question, selection, spread);
+    const cards = picks.map((card, index) => interpretCard(card, spread.positions[index], context.theme));
+    const [focus, possibility, caution, action] = spread.anchors.map(index => cards[index]);
+    const relations = spread.links.map(([from, to, angle]) => ({
+      from: cards[from].position.key, to: cards[to].position.key, angle,
+      text: cardRelationship(cards[from], cards[to])
+    }));
+    const emphasis = card => `「${card.position.label}」の${card.name}`;
+    const overall = `${context.lens}を整理するうえで、${emphasis(focus)}が示す「${focus.keyword}」が着眼点です。`;
+    const sections = {
+      overall: overall + overallPattern(cards),
+      possibility: `${emphasis(possibility)}の「${possibility.keyword}」を、この先に育てられる方向として考えられます。状況が変わったら、この可能性も見直してください。`,
+      caution: `${emphasis(caution)}が扱う「${caution.keyword}」について、${caution.orientation === "reversed" ? "負担が増えている理由と、減らせる条件" : "手応えを急ぎすぎていないか、まだ分からない条件"}を一度確認してください。`,
+      action: `${emphasis(action)}を踏まえ、まず${domains[action.domain][1]}ことから始められます。${context.action}`
+    };
+    if (spreadId === "choice") {
+      sections.possibility = `Aに期待する価値は「${cards[2].keyword}」、Bは「${cards[5].keyword}」から考えられます。今の自分にどちらの価値が必要か、判断の軸と照らし合わせてください。`;
+      sections.caution = `Aでは「${cards[3].keyword}」、Bでは「${cards[6].keyword}」に関わる負担を確認してください。${cardRelationship(cards[3], cards[6])}`;
+      sections.action = `AとBを同じ期間・予算で比べ、Aでは${domains[cards[1].domain][1]}、Bでは${domains[cards[4].domain][1]}ところから試す方法を考えてください。${context.action}`;
+    }
+    return {
+      schemaVersion: 1, source: "local-rules", createdAt: new Date().toISOString(),
+      spreadId, spreadLabel: spread.label, question, context, options: spreadId === "choice" ? options : null,
+      cards, relations, sections
+    };
+  }
 
-  html += '<div class="tarot-board">';
-  picks.forEach((c, i) => {
-    const core = c.reversed ? c.rev : c.up;
-    const themeText = tarotThemeText(c, theme, c.reversed);
-    html += `
-      <div class="tarot-slot shuffling" id="slot-${i}">
-        <div class="position">${positions[i]}</div>
-        <div class="tarot-flip">
-          <div class="face front">
-            <div class="name">${c.name}
-              <span class="orientation ${c.reversed ? "reversed-label" : "upright"}">${c.reversed ? "逆位置" : "正位置"}</span>
-            </div>
-            <div class="card-art ${c.reversed ? "art-rev" : ""}">${cardArtHtml(c)}</div>
-            <p>${escapeHtml(core)}</p>
-            ${themeText ? `<p><strong>${TAROT_THEMES[theme].label}の鑑定：</strong>${escapeHtml(themeText)}</p>` : ""}
+  const sectionLabels = { overall: "総合鑑定", possibility: "今後の可能性", caution: "注意点", action: "具体的な行動アドバイス" };
+  const textWithin = (value, size = 2048) => typeof value === "string" && value.length <= size;
+  const cardId = /^(major-(?:0[0-9]|1[0-9]|2[01])|minor-(?:cups|pentacles|swords|wands)-(?:0[1-9]|1[0-4]))$/;
+
+  function isReading(reading) {
+    if (!reading || reading.schemaVersion !== 1 || reading.source !== "local-rules" ||
+        !Object.hasOwn(TAROT_SPREADS, reading.spreadId) || !textWithin(reading.question, 240) ||
+        !reading.context || !textWithin(reading.context.label, 30) ||
+        !Array.isArray(reading.cards) || !Array.isArray(reading.relations) || !reading.sections) return false;
+    const spread = TAROT_SPREADS[reading.spreadId];
+    if (reading.spreadLabel !== spread.label || reading.cards.length !== spread.positions.length ||
+        reading.relations.length !== spread.links.length) return false;
+    if (reading.spreadId === "choice" &&
+        (!reading.options || !textWithin(reading.options.a, 60) || !textWithin(reading.options.b, 60))) return false;
+    return reading.cards.every((card, index) => card && typeof card.id === "string" && cardId.test(card.id) &&
+        textWithin(card.name, 60) && ["upright", "reversed"].includes(card.orientation) &&
+        card.position?.key === spread.positions[index][0] && textWithin(card.position?.label, 40) && textWithin(card.position?.prompt, 80) &&
+        ["basic", "orientationMeaning", "themeMeaning", "placement"].every(key => textWithin(card[key]))) &&
+      reading.relations.every((item, index) => item && item.from === spread.positions[spread.links[index][0]][0] &&
+        item.to === spread.positions[spread.links[index][1]][0] && textWithin(item.angle, 100) && textWithin(item.text)) &&
+      Object.keys(sectionLabels).every(key => textWithin(reading.sections[key]));
+  }
+
+  return { themes, sectionLabels, makeReading, isReading };
+})();
+</script>
+<script>
+// Tarot controls, rendering and sharing. Reading data is generated in tarot-reading.js.
+const LunaTarotUI = (() => {
+  const byId = id => document.getElementById(id);
+  const form = byId("tarotForm");
+  const spreadSelect = byId("tarotSpread");
+  const themeSelect = byId("tarotTheme");
+  const result = byId("tarotResult");
+  const feedback = byId("tarotFeedback");
+  const dialog = byId("tarotShareDialog");
+  const motion = byId("tarotReduceMotion");
+  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const motionKey = "luna.tarot.reduceMotion";
+  const entertainment = "占いは娯楽と自己理解の参考です。大切な判断には、確認できる事実や信頼できる情報もお役立てください。";
+  let finishPending;
+  let timers = [];
+  let currentReading = null;
+  let sharingReading = null;
+  let shareTrigger = null;
+
+  const labelFor = card => card.orientation === "reversed" ? "逆位置" : "正位置";
+  const reduceMotion = () => motion.checked || systemMotion.matches;
+  const positionNumber = index => String(index + 1).padStart(2, "0");
+
+  function stopAnimation() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    finishPending = undefined;
+  }
+
+  function refreshSpread() {
+    const { description, positions } = TAROT_SPREADS[spreadSelect.value];
+    byId("tarotSpreadDescription").textContent = description;
+    byId("tarotChoiceFields").hidden = spreadSelect.value !== "choice";
+    byId("drawBtn").textContent = `${positions.length}枚引く`;
+  }
+
+  function layoutCards(reading, animate) {
+    const spread = TAROT_SPREADS[reading.spreadId];
+    const columns = spread.layout[0].length;
+    const positions = [];
+    spread.layout.forEach((row, y) => row.forEach((number, x) => {
+      if (number) positions[number - 1] = { x: x + 1, y: y + 1 };
+    }));
+    const tiles = reading.cards.map((card, index) => {
+      const { x, y } = positions[index];
+      return `<li class="spread-tile${animate ? "" : " is-open"}" style="--col:${x};--row:${y}"${animate ? ' aria-hidden="true"' : ""}>
+        <div class="spread-flip">
+          <div class="spread-back" aria-hidden="true"><span>☾</span></div>
+          <div class="spread-front">
+            <img src="../images/cards/${card.id}.png" class="${card.orientation}" alt="${escapeHtml(card.name)}" width="400" height="600">
           </div>
-          <div class="face back" style="--sigil: '${sigils[i]}'"></div>
         </div>
-      </div>`;
-  });
-
-  html += `</div><div class="summary pending" id="tarotSummary">${buildTarotResultSummary(picks, theme)}</div>`;
-  document.getElementById("tarotResult").innerHTML = html;
-
-  const result = document.getElementById("tarotResult");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const revealCard = i => {
-    const slot = result.querySelector(`#slot-${i}`);
-    slot.classList.remove("shuffling");
-    slot.querySelector(".tarot-flip").classList.add("flipped");
-  };
-  const showSummary = () => {
-    const summary = result.querySelector("#tarotSummary");
-    summary.classList.remove("pending");
-    summary.classList.add("reveal");
-    result.dispatchEvent(new Event("tarot-ready"));
-  };
-  if (reduced) {
-    picks.forEach((_, i) => revealCard(i));
-    showSummary();
-  } else {
-    picks.forEach((_, i) => tarotTimers.push(setTimeout(() => revealCard(i), 400 + i * 370)));
-    tarotTimers.push(setTimeout(showSummary, 650 + count * 370));
-  }
-}
-
-// 引き方（ランダム／自分で選ぶ）
-function startTarot() {
-  clearTarotTimers();
-  const question = document.getElementById("question").value.trim();
-  const theme = document.getElementById("tarotTheme").value;
-  const count = Number(document.getElementById("tarotCount").value);
-  const selfPick = document.getElementById("tarotSelfPick").checked;
-
-  if (!selfPick) {
-    const picks = shuffle(DECK).slice(0, count).map(c => ({ ...c, reversed: Math.random() < 0.5 }));
-    return renderTarotReading(picks, theme, question);
+        <div class="spread-caption"><span>${positionNumber(index)}</span> ${escapeHtml(card.position.label)}</div>
+      </li>`;
+    }).join("");
+    return `<ol class="spread-map spread-map--${reading.spreadId}" style="--columns:${columns}" aria-label="カードの配置">${tiles}</ol>`;
   }
 
-  const deck = shuffle(DECK);
-  const chosen = [];
-  document.getElementById("tarotResult").innerHTML = `
-    <p class="small" id="pickStatus">カードを${count}枚選んでください。</p>
-    <div class="tarot-pick-grid" id="pickGrid">
-      ${deck.map((_, i) => `<button type="button" class="tarot-pick" data-i="${i}" aria-label="カード ${i + 1}">✦</button>`).join("")}
+  function textChoices(reading) {
+    if (!reading.options) return "";
+    return `<dl class="tarot-options"><div><dt>選択肢A</dt><dd>${escapeHtml(reading.options.a)}</dd></div>
+      <div><dt>選択肢B</dt><dd>${escapeHtml(reading.options.b)}</dd></div></dl>`;
+  }
+
+  function readingContent(reading) {
+    const sections = Object.entries(LunaTarot.sectionLabels).map(([key, label]) =>
+      `<section class="fortune-card"><h4>${label}</h4><p>${escapeHtml(reading.sections[key])}</p></section>`
+    ).join("");
+    const relations = reading.relations.length
+      ? `<section class="tarot-relations"><h3>カード同士のつながり</h3>
+        <ol>${reading.relations.map(relation => {
+          const lookup = key => reading.cards.find(card => card.position.key === key);
+          const from = lookup(relation.from), to = lookup(relation.to);
+          const names = from && to ? `${from.position.label}の${from.name} × ${to.position.label}の${to.name}` : "";
+          return `<li><strong>${escapeHtml(relation.angle)}</strong><p class="small">${escapeHtml(names)}</p>
+            <p>${escapeHtml(relation.text)}</p></li>`;
+        }).join("")}</ol></section>`
+      : "";
+    const cards = reading.cards.map((card, index) => `<li><details class="tarot-card-detail">
+      <summary><span class="card-index">${positionNumber(index)}</span><span>
+        <small>${escapeHtml(card.position.label)}</small><strong>${escapeHtml(card.name)}</strong>
+        </span><span class="orientation ${card.orientation === "reversed" ? "reversed-label" : "upright"}">${labelFor(card)}</span></summary>
+      <div class="tarot-card-notes">
+        <p><strong>基本の象徴</strong> ${escapeHtml(card.basic)}</p>
+        <p><strong>${labelFor(card)}の解釈</strong> ${escapeHtml(card.orientationMeaning)}</p>
+        <p><strong>配置の解釈</strong> ${escapeHtml(card.position.prompt)}。${escapeHtml(card.placement)}</p>
+        <p><strong>${escapeHtml(reading.context.label)}の読み方</strong> ${escapeHtml(card.themeMeaning)}</p>
+      </div></details></li>`).join("");
+    const question = reading.question ? `<p class="tarot-question"><strong>相談</strong> ${escapeHtml(reading.question)}</p>` : "";
+    return `<div class="tarot-reading-details">
+      ${question}${textChoices(reading)}
+      <div class="tarot-overview">${sections}</div>${relations}
+      <section class="tarot-card-section"><h3>カード別の解釈</h3><ol>${cards}</ol></section>
+      <p class="fortune-disclaimer">${entertainment}</p>
     </div>`;
+  }
 
-  document.getElementById("pickGrid").addEventListener("click", e => {
-    const btn = e.target.closest(".tarot-pick");
-    if (!btn || btn.classList.contains("chosen")) return;
-    chosen.push(Number(btn.dataset.i));
-    btn.classList.add("chosen");
-    btn.disabled = true;
-    if (chosen.length === count) {
-      const picks = chosen.map(idx => ({ ...deck[idx], reversed: Math.random() < 0.5 }));
-      renderTarotReading(picks, theme, question);
-    } else {
-      document.getElementById("pickStatus").textContent = `あと${count - chosen.length}枚選んでください。`;
+  function renderReading(reading, { animate = false } = {}) {
+    return `<article class="tarot-reading${animate ? "" : " is-settled"}">
+      <h3 class="tarot-result-heading" tabindex="-1">${escapeHtml(reading.spreadLabel)}の鑑定</h3>
+      <p class="small">${reading.cards.length}枚・${escapeHtml(reading.context.label)}</p>
+      ${layoutCards(reading, animate)}
+      <div class="tarot-result-body${animate ? " pending" : ""}">${readingContent(reading)}</div>
+    </article>`;
+  }
+
+  // A compact fallback lets older versions still display the saved result.
+  function legacySnapshot(reading) {
+    const tiles = reading.cards.map(card => `<div class="fortune-card">
+      <h3>${escapeHtml(card.position.label)}・${escapeHtml(card.name)}（${labelFor(card)}）</h3>
+      <div class="card-art${card.orientation === "reversed" ? " art-rev" : ""}">
+        <img src="../images/cards/${card.id}.png" alt="${escapeHtml(card.name)}">
+      </div><p>${escapeHtml(card.placement)}</p></div>`).join("");
+    const summary = Object.entries(LunaTarot.sectionLabels).map(([key, label]) =>
+      `<div class="fortune-card"><h3>${label}</h3><p>${escapeHtml(reading.sections[key])}</p></div>`
+    ).join("");
+    const question = reading.question ? `<p>相談：${escapeHtml(reading.question)}</p>` : "";
+    const choice = reading.options ? `<p>A：${escapeHtml(reading.options.a)}　B：${escapeHtml(reading.options.b)}</p>` : "";
+    return `<p class="small">${escapeHtml(reading.spreadLabel)}</p>${question}${choice}${summary}${tiles}`;
+  }
+
+  function shareText(reading, includeQuestion) {
+    const { question, options, context } = reading;
+    const details = [];
+    if (includeQuestion && question) details.push(`相談：${question}`);
+    if (includeQuestion && options) details.push(`選択肢A：${options.a}`, `選択肢B：${options.b}`);
+    const cards = reading.cards.map(card => `${card.position.label}：${card.name}（${labelFor(card)}）`);
+    const sections = Object.entries(LunaTarot.sectionLabels).map(([key, label]) => `【${label}】\n${reading.sections[key]}`);
+    return [`LUNA｜${reading.spreadLabel}（${context.label}）`, ...details, cards.join("\n"),
+      ...sections, entertainment].join("\n\n");
+  }
+
+  function refreshShare() {
+    byId("tarotShareText").value = shareText(sharingReading, byId("tarotShareQuestion").checked);
+    byId("tarotShareStatus").textContent = "";
+  }
+
+  function openShare(reading, trigger) {
+    if (!reading) return;
+    sharingReading = reading;
+    shareTrigger = trigger;
+    byId("tarotShareQuestion").checked = false;
+    byId("tarotShareChoice").hidden = !(reading.question || reading.options);
+    byId("tarotNativeShare").hidden = typeof navigator.share !== "function";
+    refreshShare();
+    dialog.showModal();
+  }
+
+  byId("tarotShareQuestion").addEventListener("change", refreshShare);
+  dialog.addEventListener("close", () => {
+    sharingReading = null;
+    byId("tarotShareText").value = "";
+    shareTrigger?.focus();
+    shareTrigger = null;
+  });
+  byId("tarotCopyShare").addEventListener("click", async () => {
+    const text = byId("tarotShareText");
+    try {
+      await navigator.clipboard.writeText(text.value);
+      byId("tarotShareStatus").textContent = "鑑定テキストをコピーしました。";
+    } catch {
+      text.focus();
+      text.select();
+      byId("tarotShareStatus").textContent = "選択されたテキストをコピーしてください。";
     }
   });
-}
+  byId("tarotNativeShare").addEventListener("click", async () => {
+    try {
+      await navigator.share({ title: "LUNAのタロット鑑定", text: byId("tarotShareText").value });
+    } catch (error) {
+      if (error.name !== "AbortError") byId("tarotShareStatus").textContent = "端末で共有できませんでした。コピーも利用できます。";
+    }
+  });
 
-// 引く枚数・テーマ・自分で選ぶ設定を追加し、ボタンを新しい処理に付け替える
-(function setupTarotPro() {
-  const btn = document.getElementById("drawBtn");
+  function reveal(reading) {
+    const animate = !reduceMotion();
+    result.innerHTML = renderReading(reading, { animate });
+    const revealTile = (tile, effect = false) => {
+      if (effect) tile.classList.add("is-revealing");
+      tile.classList.add("is-open");
+      tile.removeAttribute("aria-hidden");
+    };
+    const tiles = [...result.querySelectorAll(".spread-tile")];
+    const heading = result.querySelector(".tarot-result-heading");
+    const finish = (immediate = false) => {
+      stopAnimation();
+      if (immediate) heading.parentElement.classList.add("no-motion");
+      tiles.forEach(tile => revealTile(tile));
+      heading.parentElement.classList.add("is-settled");
+      result.querySelector(".tarot-result-body").classList.remove("pending");
+      currentReading = reading;
+      feedback.textContent = `${reading.cards.length}枚の鑑定ができました。`;
+      result.dispatchEvent(new Event("tarot-ready"));
+      if (!byId("panel-tarot").hidden &&
+          (document.activeElement === byId("drawBtn") || result.contains(document.activeElement) ||
+          document.activeElement === document.body)) heading.focus();
+    };
+    if (!animate) {
+      finish();
+      return;
+    }
+    feedback.textContent = "カードをめくっています。";
+    const skip = document.createElement("button");
+    skip.className = "outline tarot-skip";
+    skip.type = "button";
+    skip.textContent = "演出をスキップ";
+    heading.after(skip);
+    const finishReveal = (immediate) => { skip.remove(); finish(immediate); };
+    finishPending = () => finishReveal(true);
+    skip.addEventListener("click", finishPending, { once: true });
+    tiles.forEach((tile, i) => timers.push(setTimeout(() => revealTile(tile, true), 170 + i * 155)));
+    timers.push(setTimeout(() => finishReveal(false), 670 + (tiles.length - 1) * 155));
+  }
 
-  const wrap = document.createElement("div");
-  wrap.innerHTML = `
-    <label for="tarotTheme">占いのテーマ</label>
-    <select id="tarotTheme">
-      <option value="overall">総合運</option>
-      <option value="love">恋愛</option>
-      <option value="work">仕事</option>
-      <option value="money">金運</option>
-      <option value="people">人間関係</option>
-    </select>
-    <label for="tarotCount">引く枚数</label>
-    <select id="tarotCount">
-      <option value="1">1枚引き</option>
-      <option value="3" selected>3枚引き（過去・現在・未来）</option>
-    </select>
-    <label class="check-row">
-      <input type="checkbox" id="tarotSelfPick">
-      自分でカードを選ぶ
-    </label>`;
-  btn.parentNode.insertBefore(wrap, btn);
+  function drawRequest() {
+    const spreadId = spreadSelect.value;
+    const deck = shuffle(DECK);
+    const count = TAROT_SPREADS[spreadId].positions.length;
+    const question = byId("question").value.trim();
+    const selection = themeSelect.value;
+    const options = spreadId === "choice" ? {
+      a: byId("tarotChoiceA").value.trim() || "選択肢A",
+      b: byId("tarotChoiceB").value.trim() || "選択肢B"
+    } : null;
+    const complete = (cards) => reveal(LunaTarot.makeReading({
+      spreadId, picks: cards.map(card => ({ ...card, reversed: Math.random() < 0.5 })),
+      question, selection, options
+    }));
+    if (byId("tarotSelfPick").checked) {
+      pickManually(deck, count, complete);
+    } else if (reduceMotion()) {
+      complete(deck.slice(0, count));
+    } else {
+      feedback.textContent = "78枚をシャッフルしています。";
+      result.innerHTML = `<div class="tarot-shuffle" aria-hidden="true"><i>☾</i><i>✧</i><i>☾</i></div>
+        <button class="outline tarot-skip" type="button">演出をスキップ</button>`;
+      finishPending = () => { stopAnimation(); complete(deck.slice(0, count)); };
+      result.querySelector("button").addEventListener("click", finishPending, { once: true });
+      timers.push(setTimeout(finishPending, 480));
+    }
+  }
 
-  const newBtn = btn.cloneNode(true);
-  btn.replaceWith(newBtn);
-  newBtn.addEventListener("click", startTarot);
+  function pickManually(deck, count, complete) {
+    const chosen = [];
+    feedback.textContent = `78枚から${count}枚を選んでください。`;
+    result.innerHTML = `<div class="tarot-pick-grid${reduceMotion() ? "" : " is-dealt"}" aria-label="カードを選ぶ">
+      ${deck.map((_, index) => `<button class="tarot-pick" type="button" data-index="${index}" aria-label="裏向きのカード ${index + 1}">✦</button>`).join("")}</div>`;
+    const grid = result.firstElementChild;
+    grid.querySelector("button").focus();
+    grid.addEventListener("click", event => {
+      const button = event.target.closest("button[data-index]");
+      if (!button || button.disabled) return;
+      chosen.push(deck[Number(button.dataset.index)]);
+      if (chosen.length === count) {
+        complete(chosen);
+        return;
+      }
+      button.disabled = true;
+      button.textContent = positionNumber(chosen.length - 1);
+      feedback.textContent = `あと${count - chosen.length}枚を選んでください。`;
+      const next = [...grid.querySelectorAll("button:not(:disabled)")];
+      (next.find(item => Number(item.dataset.index) > Number(button.dataset.index)) || next[0]).focus();
+    });
+  }
+
+  Object.entries(TAROT_SPREADS).forEach(([id, spread]) => {
+    spreadSelect.add(new Option(`${spread.label}（${spread.positions.length}枚）`, id));
+  });
+  spreadSelect.value = "three";
+  Object.entries(LunaTarot.themes).forEach(([id, theme]) => themeSelect.add(new Option(theme.label, id)));
+  refreshSpread();
+  spreadSelect.addEventListener("change", refreshSpread);
+  motion.checked = storageGet(motionKey) === "1";
+  motion.addEventListener("change", () => {
+    storageSet(motionKey, motion.checked ? "1" : "0");
+    if (reduceMotion()) finishPending?.();
+  });
+  systemMotion.addEventListener("change", () => { if (reduceMotion()) finishPending?.(); });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    stopAnimation();
+    currentReading = null;
+    drawRequest();
+  });
+  byId("tarotShareBtn").addEventListener("click", event => openShare(currentReading, event.currentTarget));
+
+  return { getCurrentReading: () => currentReading, renderReading, legacySnapshot, openShare };
 })();
 </script>
 <script>
@@ -4758,10 +5225,10 @@ function startTarot() {
       const next = document.createElement(node.localName);
       next.className = [...node.classList].filter(name => resultClasses.has(name)).join(" ");
       if (node.tagName === "IMG") {
-        const path = node.getAttribute("src") || "";
-        if (!/^\.\.\/images\/cards\/(major-\d{2}|minor-(cups|pentacles|swords|wands)-\d{2})\.png$/.test(path)) continue;
+        const path = (node.getAttribute("src") || "").replace(/^\.\.\//, "");
+        if (!/^images\/cards\/(major-\d{2}|minor-(cups|pentacles|swords|wands)-\d{2})\.png$/.test(path)) continue;
         next.alt = node.alt;
-        next.setAttribute("src", path);
+        next.setAttribute("src", "../" + path);
       }
       if (node.tagName === "BUTTON") next.type = "button";
       const period = node.dataset.period || node.dataset.periodPanel;
@@ -4795,7 +5262,8 @@ function startTarot() {
       detail.className = "history-entry";
       detail.dataset.entry = entry.id;
       const title = document.createElement("summary");
-      title.textContent = labels[entry.kind];
+      const tarot = entry.kind === "tarot" && LunaTarot.isReading(entry.tarot) ? entry.tarot : null;
+      title.textContent = tarot ? `タロット・${tarot.spreadLabel}` : labels[entry.kind];
       const time = document.createElement("small");
       time.textContent = dateFormat.format(entry.time);
       title.append(time);
@@ -4813,15 +5281,27 @@ function startTarot() {
       remove.dataset.action = "remove";
       remove.textContent = "削除";
       actions.append(favorite, remove);
+      if (tarot) {
+        const share = document.createElement("button");
+        share.type = "button";
+        share.className = "outline";
+        share.textContent = "鑑定を共有";
+        share.addEventListener("click", () => LunaTarotUI.openShare(tarot, share));
+        actions.append(share);
+      }
       detail.append(title, actions);
       // Wait until the reader opens an entry before restoring its content and images.
       detail.addEventListener("toggle", () => {
         if (!detail.open || detail.querySelector(".result")) return;
-        const template = document.createElement("template");
-        template.innerHTML = entry.html;
         const result = document.createElement("div");
         result.className = "result";
-        copyResult(template.content, result);
+        if (tarot) {
+          result.innerHTML = LunaTarotUI.renderReading(tarot);
+        } else {
+          const template = document.createElement("template");
+          template.innerHTML = entry.html;
+          copyResult(template.content, result);
+        }
         if (entry.kind === "zodiac") bindZodiacSubTabs(result);
         detail.append(result);
       });
@@ -4883,7 +5363,7 @@ function startTarot() {
     const status = button.nextElementSibling;
     const result = row.previousElementSibling;
     const ready = () => kind === "tarot"
-      ? Boolean(result.querySelector(".summary.reveal"))
+      ? Boolean(LunaTarotUI.getCurrentReading())
       : Boolean(result.querySelector(".fortune-card"));
 
     new MutationObserver(() => {
@@ -4896,11 +5376,14 @@ function startTarot() {
 
     button.addEventListener("click", () => {
       if (!ready()) return;
+      const tarot = kind === "tarot" ? LunaTarotUI.getCurrentReading() : null;
       const snapshot = document.createElement("div");
-      copyResult(result, snapshot);
+      if (!tarot) copyResult(result, snapshot);
       const time = Date.now();
       const id = time.toString(36) + "-" + Math.random().toString(36).slice(2);
-      if (writeHistory([{ id, kind, html: snapshot.innerHTML, time, favorite: false }, ...readHistory()])) {
+      const entry = { id, kind, html: tarot ? LunaTarotUI.legacySnapshot(tarot) : snapshot.innerHTML, time, favorite: false };
+      if (tarot) entry.tarot = tarot;
+      if (writeHistory([entry, ...readHistory()])) {
         button.dataset.savedId = id;
         status.textContent = "鑑定履歴に保存しました。";
         button.disabled = true;
