@@ -547,7 +547,8 @@ button:disabled { cursor: default; opacity: .62; }
       <h2 tabindex="-1">タロット</h2>
       <form id="tarotForm" class="tarot-form">
         <label for="question">相談内容（任意）</label>
-        <textarea id="question" rows="2" maxlength="240" placeholder="例：今の仕事を続けるか、転職するか迷っています"></textarea>
+        <p class="small" id="beta-ai-input-note">相談には、氏名・連絡先・住所・勤務先・第三者を特定できる情報や、医療・金融情報、機密情報を入力しないでください。</p>
+        <textarea aria-describedby="beta-ai-input-note" id="question" rows="2" maxlength="240" placeholder="例：今の仕事を続けるか、転職するか迷っています"></textarea>
         <div class="tarot-form-grid">
           <div>
             <label for="tarotSpread">スプレッド</label>
@@ -575,6 +576,25 @@ button:disabled { cursor: default; opacity: .62; }
         <button class="outline" type="button" data-save="tarot">履歴に保存</button><span role="status"></span>
         <button class="outline" type="button" id="tarotShareBtn">鑑定を共有</button>
       </div>
+      <form id="beta-ai" class="fortune-card" autocomplete="off" aria-labelledby="beta-ai-title">
+        <h3 id="beta-ai-title">Selene AI鑑定の利用確認（公開準備）</h3>
+        <p>この画面は公開前の模擬確認用です。GeminiやSupabaseへの通信は発生しません。</p>
+        <p>利用開始後、同意のうえ送信を選んだ場合、相談文、テーマと相談分類、該当する選択肢、抽選したカードと正逆位置・配置を、鑑定文の生成のためSupabase経由でGoogleのGemini APIに送ります。</p>
+        <p><a href="policy.html#privacy">プライバシーポリシー（案）</a> ／ <a href="policy.html#terms">利用規約（案）</a> ／ <a href="policy.html#consent">送信同意文（案）</a></p>
+        <label for="beta-ai-age">AI鑑定の年齢確認</label>
+        <select id="beta-ai-age" name="age">
+          <option value="">選択してください</option>
+          <option value="adult">18歳以上です</option>
+          <option value="minor">18歳未満です</option>
+        </select>
+        <label class="check-row"><input type="checkbox" name="consent" disabled> AI鑑定の送信内容・送信先・利用目的を確認し、送信に同意します。</label>
+        <button class="outline" type="button" data-ai-next disabled>認証の確認へ進む</button>
+        <div class="button-row" data-ai-auth hidden>
+          <button class="outline" type="button" data-ai-verify disabled>ログイン・CAPTCHAを模擬確認</button>
+          <button type="submit" data-ai-send disabled>AI鑑定を模擬送信</button>
+        </div>
+        <p class="small" role="status" aria-live="polite"></p>
+      </form>
       <details class="fortune-card" id="beta-feedback" hidden>
         <summary>鑑定の感想を送る（任意）</summary>
         <p>満足度（5段階）、また利用したいか、改善してほしい点をお聞かせください。</p>
@@ -6041,6 +6061,8 @@ const LunaShareImage = (() => {
   result.addEventListener("tarot-ready", () => { feedback.hidden = false; });
 })();
 </script>
+<script src="ai-preflight.js"></script>
 </body>
 </html>
+
 
