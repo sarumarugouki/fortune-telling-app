@@ -579,6 +579,7 @@ button:disabled { cursor: default; opacity: .62; }
       <form id="beta-ai" class="fortune-card" autocomplete="off" aria-labelledby="beta-ai-title">
         <h3 id="beta-ai-title">Selene AI鑑定の利用確認（公開準備）</h3>
         <p>この画面は公開前の模擬確認用です。GeminiやSupabaseへの通信は発生しません。</p>
+        <p class="small">運営者名 <span data-legal-field="operatorName">●●●●</span> ／ 問い合わせ先 <span data-legal-field="contact">●●●●</span> ／ 施行日 <span data-legal-field="effectiveDate">●●●●</span></p>
         <p>利用開始後、同意のうえ送信を選んだ場合、相談文、テーマと相談分類、該当する選択肢、抽選したカードと正逆位置・配置を、鑑定文の生成のためSupabase経由でGoogleのGemini APIに送ります。</p>
         <p><a href="policy.html#privacy">プライバシーポリシー（案）</a> ／ <a href="policy.html#terms">利用規約（案）</a> ／ <a href="policy.html#consent">送信同意文（案）</a></p>
         <label for="beta-ai-age">AI鑑定の年齢確認</label>
@@ -6061,8 +6062,10 @@ const LunaShareImage = (() => {
   result.addEventListener("tarot-ready", () => { feedback.hidden = false; });
 })();
 </script>
+<script src="legal-publication-details.js" defer></script>
 <script src="ai-preflight.js"></script>
 </body>
 </html>
+
 
 

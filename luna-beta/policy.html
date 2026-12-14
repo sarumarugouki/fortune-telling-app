@@ -12,12 +12,16 @@
   nav {display:flex;gap:1rem;flex-wrap:wrap}
   a:focus-visible {outline:2px solid #e7c88d;outline-offset:3px}
   section {border-top:1px solid #e7c88d55;margin-top:2rem;padding-top:1rem}
+  .legal-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;margin:1rem 0}
+  .legal-fields dt {color:#e7c88d;font-weight:600;margin-top:.5rem}
+  .legal-fields dd {margin:0}
 </style>
+<script src="legal-publication-details.js" defer></script>
 </head>
 <body><main>
   <a href="./#tarot">タロットへ戻る</a>
   <h1>LUNA 先行体験版の利用案内</h1>
-  <p>確認用の文書案です。AI鑑定の提供開始前に内容を確定します。</p>
+  <p>確認用の文書案です。「●●●●」は公開前に確定する項目です。施行日と運営者情報が確定するまで、AI鑑定の一般提供は開始しません。</p>
   <nav aria-label="このページ内"><a href="#privacy">プライバシーポリシー</a><a href="#terms">利用規約</a><a href="#consent">AI送信同意文</a></nav>
 
   <section id="privacy" aria-labelledby="privacy-title">
@@ -32,7 +36,19 @@
     <h3>アンケート</h3>
     <p>回答は任意です。入力した回答はGoogleフォームに保存され、運営者が改善のために利用します。LUNAはアンケートへ相談内容、カード、プロフィール、履歴を自動送信しません。自由記述に個人情報を入力しないでください。</p>
     <h3>問い合わせ・保存期間</h3>
-    <p>運営者名、問い合わせ先、開示・訂正・削除等の受付方法、認証・同意記録・利用ログ・アンケートごとの保存期間と削除方法は公開前に確定します。提供各社の処理・保存地域、契約上の保護措置および国外移転に関する説明も確定後に掲載します。</p>
+    <dl class="legal-fields">
+      <dt>運営者名</dt><dd data-legal-field="operatorName">●●●●</dd>
+      <dt>問い合わせ先</dt><dd data-legal-field="contact">●●●●</dd>
+      <dt>メールアドレス</dt><dd data-legal-field="email">●●●●</dd>
+      <dt>所在地</dt><dd data-legal-field="address">●●●●</dd>
+      <dt>施行日</dt><dd data-legal-field="effectiveDate">●●●●</dd>
+      <dt>開示・訂正・利用停止等の受付方法</dt><dd data-legal-field="privacyRequests">●●●●</dd>
+      <dt>認証情報の保存期間と削除方法</dt><dd data-legal-field="authRetention">●●●●</dd>
+      <dt>同意記録の保存期間と削除方法</dt><dd data-legal-field="consentRetention">●●●●</dd>
+      <dt>利用ログの保存期間と削除方法</dt><dd data-legal-field="usageRetention">●●●●</dd>
+      <dt>アンケートの保存期間と削除方法</dt><dd data-legal-field="surveyRetention">●●●●</dd>
+      <dt>処理・保存地域と国外移転時の保護措置</dt><dd data-legal-field="processingRegions">●●●●</dd>
+    </dl>
   </section>
 
   <section id="terms" aria-labelledby="terms-title">
@@ -40,11 +56,21 @@
     <p>LUNAは日本国内向けの先行体験サービスです。通常鑑定は登録不要で利用できます。AI鑑定の利用には18歳以上であること、案内を確認して送信に同意すること、所定の認証を満たすことが必要です。</p>
     <p>鑑定は娯楽・自己理解の参考です。将来、相手の気持ち、事実の正確性を保証しません。医療、法律、金融などの個別判断には、確認できる情報や専門家の助言を利用してください。</p>
     <p>個人情報・機密情報の送信、第三者への迷惑行為、利用上限や認証の回避、自動化による過度なアクセスを禁止します。障害・安全上の理由や先行体験の終了により、提供内容の変更や停止を行う場合があります。その場合は画面で案内します。</p>
-    <p>運営者、問い合わせ先、適用開始日、変更時の周知方法の詳細は公開前に確定します。</p>
+    <h3>運営者・施行日</h3>
+    <dl class="legal-fields">
+      <dt>運営者名</dt><dd data-legal-field="operatorName">●●●●</dd>
+      <dt>問い合わせ先</dt><dd data-legal-field="contact">●●●●</dd>
+      <dt>メールアドレス</dt><dd data-legal-field="email">●●●●</dd>
+      <dt>所在地</dt><dd data-legal-field="address">●●●●</dd>
+      <dt>施行日</dt><dd data-legal-field="effectiveDate">●●●●</dd>
+      <dt>規約変更時の周知方法</dt><dd data-legal-field="changeNotice">●●●●</dd>
+    </dl>
   </section>
 
   <section id="consent" aria-labelledby="consent-title">
     <h2 id="consent-title">AI鑑定の送信同意文（案）</h2>
+    <p>運営者名 <span data-legal-field="operatorName">●●●●</span> ／ 問い合わせ先 <span data-legal-field="contact">●●●●</span> ／ 施行日 <span data-legal-field="effectiveDate">●●●●</span></p>
     <p>私は、相談文・テーマ・相談分類・該当する選択肢・スプレッド・カード情報が、占い文の生成のため、Supabaseを経由してGoogleのGemini APIに送信されることを確認し、同意します。送信前は同意を取り消せます。すでに送信した情報の取り扱いはプライバシーポリシーに従います。通常鑑定は同意なしで利用できます。</p>
   </section>
 </main></body></html>
+

@@ -25,9 +25,12 @@
 
 ## 確定待ち
 
+`legal-publication-details.js` が規約とAI同意画面の共通設定。承認された値をここだけで差し替える。文書上の「●●●●」は読み込み前に表示する代替値のため、HTMLの手作業での一括置換は不要。設定を埋めても模擬送信の動作や公開状態は変わらない。公開レビューでは両文書と同意画面で未確定欄が解消されたことを確認し、文書版と施行日を承認してからドラフト表示の解除を判断する。
+
 運営者名、問い合わせ先、利用者対応窓口、適用開始日、各データの保存期間と削除ルール、処理地域・国外移転の法的整理、ユーザーの成年確認方法、招待条件、専用環境の予算と上限。Googleの年齢条件は未成年がアクセスする可能性が高いAPIクライアントにも制約があるため、混在サイトのAI公開形態を先に確認する。
 
 - Gemini API 条件 https://aistudio.google.com/docs/terms
 - Gemini API 料金 https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite
 - 個人情報保護委員会 https://www.ppc.go.jp/personalinfo/legal/guidelines_offshore/
+
 
